@@ -1,0 +1,12 @@
+-- 0035 moved phone off profiles into profile_private and dropped
+-- profiles.phone, but never dropped 0016's trigger on profiles that
+-- normalizes it — normalize_profile_phone() still runs on every insert/
+-- update to profiles and references new.phone, which no longer exists
+-- there. That's a hard Postgres error (42703), not a no-op, so it has been
+-- breaking every write to profiles since 0035 shipped: signups
+-- (handle_new_user's insert) and every admin action that updates a
+-- profiles row (hero approval, active toggle, hidden_from_others, etc).
+--
+-- The function itself stays — profile_private's own trigger (also added
+-- in 0035) still needs it, and that table does have a phone column.
+drop trigger profiles_normalize_phone on public.profiles;
