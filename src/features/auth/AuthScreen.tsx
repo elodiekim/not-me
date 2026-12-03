@@ -226,9 +226,9 @@ export function AuthScreen() {
             <Text className="text-2xl font-sans-bold text-text-primary">
               {isSignUp ? 'Create your account' : 'Welcome back'}
             </Text>
-            <Text className="text-sm text-text-secondary">
+            <Text className="text-center text-sm text-text-secondary">
               {isDemo
-                ? 'Demo account filled in — just tap Sign In. · 데모 계정이 채워져 있어요 — Sign In만 눌러주세요.'
+                ? 'Demo account filled in — just tap Sign In.\n데모 계정이 채워져 있어요 — Sign In만 눌러주세요.'
                 : isSignUp
                   ? '계정을 만들어주세요'
                   : '다시 만나서 반가워요'}

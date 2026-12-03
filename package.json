@@ -52,6 +52,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "sim": "xcrun simctl openurl booted \"exp://$(ipconfig getifaddr en0):8081\"",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
