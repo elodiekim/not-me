@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,8 +13,31 @@ const CUSTOM_AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
 
 export function RewardScreen() {
   const router = useRouter();
-  const [selected, setSelected] = useState<number | 'custom' | null>(null);
-  const [customValue, setCustomValue] = useState('');
+  // "Request Again" (Mission History) carries a past mission's amount/address/coords
+  // forward through this screen to /confirm-location, so a repeat request doesn't
+  // start from a totally blank form. Only `amount` affects this screen itself.
+  const {
+    amount: initialAmount,
+    address: initialAddress,
+    latitude: initialLatitude,
+    longitude: initialLongitude,
+  } = useLocalSearchParams<{
+    amount?: string;
+    address?: string;
+    latitude?: string;
+    longitude?: string;
+  }>();
+
+  const [selected, setSelected] = useState<number | 'custom' | null>(() => {
+    if (!initialAmount) return null;
+    const parsed = Number(initialAmount);
+    return PRESET_AMOUNTS.includes(parsed) ? parsed : 'custom';
+  });
+  const [customValue, setCustomValue] = useState(() => {
+    if (!initialAmount) return '';
+    const parsed = Number(initialAmount);
+    return PRESET_AMOUNTS.includes(parsed) ? '' : initialAmount;
+  });
 
   const amount = useMemo(() => {
     if (selected === 'custom') {
@@ -36,7 +59,15 @@ export function RewardScreen() {
 
   const handleConfirm = () => {
     if (!amount) return;
-    router.push({ pathname: '/confirm-location', params: { amount: String(amount) } });
+    router.push({
+      pathname: '/confirm-location',
+      params: {
+        amount: String(amount),
+        ...(initialAddress ? { address: initialAddress } : {}),
+        ...(initialLatitude ? { latitude: initialLatitude } : {}),
+        ...(initialLongitude ? { longitude: initialLongitude } : {}),
+      },
+    });
   };
 
   return (

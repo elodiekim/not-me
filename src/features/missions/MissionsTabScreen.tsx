@@ -233,32 +233,40 @@ export function MissionsTabScreen() {
                           : isReviewable
                             ? 'info'
                             : 'success';
-                      const card = (
-                        <MissionCard
-                          avatar={category.icon}
-                          title={category.title}
-                          subtitle={`${mission.role === 'user' ? 'Requested' : 'Helped'} · ${formatMissionDate(mission.createdAt)}`}
-                          detail={mission.address}
-                          statusLabel={statusLabel}
-                          statusVariant={statusVariant}
-                        />
-                      );
-                      return isReviewable ? (
+                      // Every history card now opens something: the reviewable
+                      // ones still go straight to the review form (unchanged),
+                      // everything else (reviewed/cancelled requests, and every
+                      // Hero "helped" entry) opens Mission Detail, which is also
+                      // where "Request Again" lives now instead of cluttering
+                      // this list with a second pill per card.
+                      const destination = isReviewable
+                        ? { pathname: '/complete' as const, params: { missionId: mission.id } }
+                        : { pathname: '/mission-detail' as const, params: { missionId: mission.id } };
+
+                      return (
                         <Pressable
                           key={mission.id}
                           accessibilityRole="button"
-                          accessibilityLabel={`Leave a review for ${category.title}`}
-                          onPress={() =>
-                            router.push({
-                              pathname: '/complete',
-                              params: { missionId: mission.id },
-                            })
+                          accessibilityLabel={
+                            isReviewable
+                              ? `Leave a review for ${category.title}`
+                              : `View mission detail: ${category.title}`
                           }
+                          className="flex-row items-center gap-2"
+                          onPress={() => router.push(destination)}
                         >
-                          {card}
+                          <View className="flex-1">
+                            <MissionCard
+                              avatar={category.icon}
+                              title={category.title}
+                              subtitle={`${mission.role === 'user' ? 'Requested' : 'Helped'} · ${formatMissionDate(mission.createdAt)}`}
+                              detail={mission.address}
+                              statusLabel={statusLabel}
+                              statusVariant={statusVariant}
+                            />
+                          </View>
+                          <Feather name="chevron-right" size={18} color={COLORS.textDisabled} />
                         </Pressable>
-                      ) : (
-                        <View key={mission.id}>{card}</View>
                       );
                     })}
                   </View>
