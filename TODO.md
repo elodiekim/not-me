@@ -383,6 +383,12 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
 
 ## 🟢 P3 · 마감 완성도 (기타)
 
+- [x] **Mission History 카드 → Mission Detail 화면 + "다시 요청하기"** (사용자 요청 · 완료 · 2026-12-06, PR #141) — History 카드를 탭해도 반응이 없던 문제(리뷰 가능한 카드만 `/complete`로 이동) + 재발한 문제를 또 요청하려면 처음부터 전체 플로우를 다시 밟아야 했던 문제, 두 가지를 한 화면으로 해결
+  - 리스트 안에 "Request Again" 알약/링크를 끼워 넣는 안(여러 배치·스타일 시안을 아티팩트로 먼저 비교) 대신, **카드를 탭하면 새 Mission Detail 화면으로 이동 → 거기에 액션을 두는 쪽**으로 결정 — 리스트는 상태뱃지 하나만 유지되어 깔끔함, User/Hero 양쪽 다 디테일 화면이 생겨 일관성도 챙김
+  - `app/mission-detail.tsx` + `src/features/missions/MissionHistoryDetailScreen.tsx` 신규: `useMission(missionId)` 재사용, `session.user.id === mission.requesterId`로 요청자/히어로 뷰 분기 — 요청자는 주소/리워드/요청일 + (취소된 경우만) 취소 사유 안내 + (완료된 경우) 도와준 히어로 이름 + **"Request Again" 버튼**, 히어로는 요청자 이름/주소/수익/완료일만(다시 요청할 이유가 없으니 버튼 없음)
+  - `MissionsTabScreen.tsx`: History 카드 전체를 `Pressable`+`chevron-right`로 통일(리뷰 가능한 카드는 기존대로 `/complete`, 그 외(리뷰완료/취소/히어로 helped)는 `/mission-detail`로). "Request Again"을 리스트 인라인에 넣었던 이전 구현은 제거
+  - "Request Again" 로직 자체(지난 리워드/주소/좌표를 `/reward`→`/confirm-location`으로 넘겨 프리필, 수정 가능하게 유지)는 `RewardScreen.tsx`/`ConfirmLocationScreen.tsx`에 그대로 남음 — Detail 화면의 버튼이 이 경로를 그대로 재사용
+  - 검증: `npx tsc --noEmit`/`npx eslint .` 통과. expo web + Playwright 실계정(QA 시드)으로 — 취소된 요청 카드 탭 → Detail에 취소 사유("제시간에 히어로를 찾지 못해...") 정상 표시 → Request Again 탭 → `/reward`에 금액/주소 프리필 확인 / Hero "Helped" 카드 탭 → Requester 이름·수익·완료일만 보이고 버튼 없음 확인(스크린샷)
 - [ ] **proud cat 무늬 수정** — `assets/characters/proud-cat.png`(온보딩 3번째 슬라이드에서 사용) 무늬 디자인 손보기
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)

@@ -14,17 +14,36 @@ function formatAddress(parts: (string | null | undefined)[]): string {
 
 export function ConfirmLocationScreen() {
   const router = useRouter();
-  const { amount } = useLocalSearchParams<{ amount?: string }>();
+  // `address`/`latitude`/`longitude` are only present when arriving from "Request
+  // Again" (Mission History) via RewardScreen — a brand-new request never sends them.
+  const {
+    amount,
+    address: initialAddress,
+    latitude: initialLatitude,
+    longitude: initialLongitude,
+  } = useLocalSearchParams<{
+    amount?: string;
+    address?: string;
+    latitude?: string;
+    longitude?: string;
+  }>();
   const createRequest = useCreateRequest();
   const { data: activeMission, isLoading: isCheckingActive } = useActiveMission();
 
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(initialAddress ?? '');
   const [detailAddress, setDetailAddress] = useState('');
-  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [detecting, setDetecting] = useState(true);
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(() =>
+    initialLatitude && initialLongitude
+      ? { latitude: Number(initialLatitude), longitude: Number(initialLongitude) }
+      : null,
+  );
+  const [detecting, setDetecting] = useState(!initialAddress);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // A past address was already supplied — don't overwrite it with a fresh
+    // device-location lookup (and skip the "Detecting your location..." flash).
+    if (initialAddress) return;
     let cancelled = false;
 
     (async () => {
@@ -63,7 +82,7 @@ export function ConfirmLocationScreen() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialAddress]);
 
   // This screen, not RequestScreen, is where a mission actually gets created, so
   // the one-request-at-a-time rule has to hold here too: after confirming, a back
