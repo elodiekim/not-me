@@ -233,28 +233,24 @@ export function MissionsTabScreen() {
                           : isReviewable
                             ? 'info'
                             : 'success';
-                      // Every history card now opens something: the reviewable
-                      // ones still go straight to the review form (unchanged),
-                      // everything else (reviewed/cancelled requests, and every
-                      // Hero "helped" entry) opens Mission Detail, which is also
-                      // where "Request Again" lives now instead of cluttering
-                      // this list with a second pill per card.
-                      const destination = isReviewable
-                        ? { pathname: '/complete' as const, params: { missionId: mission.id } }
-                        : {
-                            pathname: '/mission-detail' as const,
-                            params: { missionId: mission.id },
-                          };
+                      // Every history card opens Mission Detail now — including
+                      // the reviewable ones, which used to skip straight to the
+                      // review form. That form (CompleteScreen) was built for
+                      // the moment right after completion, where it's obvious
+                      // which mission it's about; reached cold from History
+                      // (maybe weeks later, maybe with several pending reviews)
+                      // it shows no address/date/hero name to tell them apart.
+                      // Detail now carries that "Leave a Review" action instead.
+                      const destination = {
+                        pathname: '/mission-detail' as const,
+                        params: { missionId: mission.id },
+                      };
 
                       return (
                         <Pressable
                           key={mission.id}
                           accessibilityRole="button"
-                          accessibilityLabel={
-                            isReviewable
-                              ? `Leave a review for ${category.title}`
-                              : `View mission detail: ${category.title}`
-                          }
+                          accessibilityLabel={`View mission detail: ${category.title}`}
                           className="relative"
                           onPress={() => router.push(destination)}
                         >
