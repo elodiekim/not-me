@@ -85,6 +85,7 @@ export function MissionHistoryDetailScreen() {
   const category = getCategoryInfo(mission.category);
   const isRequesterView = mission.requesterId === session?.user.id;
   const canRequestAgain = isRequesterView && mission.status !== 'requested';
+  const needsReview = isRequesterView && mission.status === 'completed' && !mission.hasReview;
   const statusTone: StatusTone =
     mission.status === 'cancelled'
       ? 'neutral'
@@ -118,6 +119,14 @@ export function MissionHistoryDetailScreen() {
         ...(mission.longitude != null ? { longitude: String(mission.longitude) } : {}),
       },
     });
+  };
+
+  const handleLeaveReview = () => {
+    // replace, not push: every other entry into CompleteScreen (right after
+    // completion, from Inbox) already replaces rather than stacks, because two
+    // screens mounting useMission(missionId) for the same id at once collide
+    // over the same Supabase Realtime channel topic and crash on subscribe.
+    router.replace({ pathname: '/complete', params: { missionId: mission.id } });
   };
 
   return (
@@ -181,14 +190,24 @@ export function MissionHistoryDetailScreen() {
         </View>
       </View>
 
-      {canRequestAgain && (
+      {needsReview ? (
         <View className="px-6 pb-6">
           <Button
-            label="Request Again · 다시 요청하기"
+            label="Leave a Review · 리뷰 남기기"
             variant="primary"
-            onPress={handleRequestAgain}
+            onPress={handleLeaveReview}
           />
         </View>
+      ) : (
+        canRequestAgain && (
+          <View className="px-6 pb-6">
+            <Button
+              label="Request Again · 다시 요청하기"
+              variant="primary"
+              onPress={handleRequestAgain}
+            />
+          </View>
+        )
       )}
     </SafeAreaView>
   );
