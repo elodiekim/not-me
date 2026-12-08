@@ -241,7 +241,10 @@ export function MissionsTabScreen() {
                       // this list with a second pill per card.
                       const destination = isReviewable
                         ? { pathname: '/complete' as const, params: { missionId: mission.id } }
-                        : { pathname: '/mission-detail' as const, params: { missionId: mission.id } };
+                        : {
+                            pathname: '/mission-detail' as const,
+                            params: { missionId: mission.id },
+                          };
 
                       return (
                         <Pressable
@@ -252,20 +255,26 @@ export function MissionsTabScreen() {
                               ? `Leave a review for ${category.title}`
                               : `View mission detail: ${category.title}`
                           }
-                          className="flex-row items-center gap-2"
+                          className="relative"
                           onPress={() => router.push(destination)}
                         >
-                          <View className="flex-1">
-                            <MissionCard
-                              avatar={category.icon}
-                              title={category.title}
-                              subtitle={`${mission.role === 'user' ? 'Requested' : 'Helped'} · ${formatMissionDate(mission.createdAt)}`}
-                              detail={mission.address}
-                              statusLabel={statusLabel}
-                              statusVariant={statusVariant}
-                            />
-                          </View>
-                          <Feather name="chevron-right" size={18} color={COLORS.textDisabled} />
+                          {/* Tucked into the corner, small and muted, rather than vertically
+                              centered on the trailing edge — a quieter "this opens something"
+                              cue that doesn't compete with the title/status row. */}
+                          <Feather
+                            name="chevron-right"
+                            size={14}
+                            color={COLORS.textDisabled}
+                            style={{ position: 'absolute', top: 20, right: 20, zIndex: 1 }}
+                          />
+                          <MissionCard
+                            avatar={category.icon}
+                            title={category.title}
+                            subtitle={`${mission.role === 'user' ? 'Requested' : 'Helped'} · ${formatMissionDate(mission.createdAt)}`}
+                            detail={mission.address}
+                            statusLabel={statusLabel}
+                            statusVariant={statusVariant}
+                          />
                         </Pressable>
                       );
                     })}
