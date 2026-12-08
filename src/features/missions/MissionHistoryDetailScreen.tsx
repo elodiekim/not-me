@@ -15,7 +15,18 @@ function formatDate(dateString: string) {
 
 // Only a cancelled mission needs this — anything else (completed) is
 // self-explanatory from the status badge + reward/date cards above it.
-function cancelledReasonCopy(reason: 'requester' | 'timeout' | 'admin' | null): string {
+// Worded differently per viewer: a Hero never cancels their own accepted
+// mission (only the requester or an admin can), so "You cancelled this"
+// would be wrong on that side.
+function cancelledReasonCopy(
+  reason: 'requester' | 'timeout' | 'admin' | null,
+  isRequesterView: boolean,
+): string {
+  if (!isRequesterView) {
+    return reason === 'admin'
+      ? 'This mission was cancelled by an admin.\n관리자가 이 미션을 취소했어요.'
+      : 'The requester cancelled this mission.\n요청자가 미션을 취소했어요.';
+  }
   switch (reason) {
     case 'requester':
       return 'You cancelled this request.\n요청을 취소했어요.';
@@ -82,10 +93,10 @@ export function MissionHistoryDetailScreen() {
         : 'info';
 
   let secondNode: { title: string; description?: string } | null = null;
-  if (isRequesterView && mission.status === 'cancelled') {
+  if (mission.status === 'cancelled') {
     secondNode = {
       title: 'Cancelled · 취소됨',
-      description: cancelledReasonCopy(mission.cancelledReason),
+      description: cancelledReasonCopy(mission.cancelledReason, isRequesterView),
     };
   } else if (mission.status === 'completed') {
     secondNode = {
@@ -142,7 +153,9 @@ export function MissionHistoryDetailScreen() {
             <Text className="font-sans text-sm text-text-secondary">{mission.address}</Text>
             <View className="flex-row items-center gap-1.5">
               <Text className="font-sans text-xs text-text-secondary">
-                {isRequesterView ? 'Reward · 리워드' : 'Earned · 수익'}
+                {isRequesterView || mission.status !== 'completed'
+                  ? 'Reward · 리워드'
+                  : 'Earned · 수익'}
               </Text>
               <Text className="text-sm font-sans-semibold text-text-primary">
                 ${mission.rewardAmount}
