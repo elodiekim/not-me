@@ -27,6 +27,8 @@ function cancelledReasonCopy(reason: 'requester' | 'timeout' | 'admin' | null): 
   }
 }
 
+type StatusTone = 'neutral' | 'success' | 'info';
+
 function TimelineNode({
   title,
   date,
@@ -72,6 +74,12 @@ export function MissionHistoryDetailScreen() {
   const category = getCategoryInfo(mission.category);
   const isRequesterView = mission.requesterId === session?.user.id;
   const canRequestAgain = isRequesterView && mission.status !== 'requested';
+  const statusTone: StatusTone =
+    mission.status === 'cancelled'
+      ? 'neutral'
+      : mission.status === 'completed'
+        ? 'success'
+        : 'info';
 
   let secondNode: { title: string; description?: string } | null = null;
   if (isRequesterView && mission.status === 'cancelled') {
@@ -120,36 +128,26 @@ export function MissionHistoryDetailScreen() {
           <Text className="text-2xl font-sans-bold text-text-primary">{category.title}</Text>
           <Text className="font-sans text-sm text-text-secondary">{category.koTitle}</Text>
           <View className="self-center">
-            <Badge
-              label={getMissionStatusLabel(mission.status)}
-              variant={
-                mission.status === 'cancelled'
-                  ? 'neutral'
-                  : mission.status === 'completed'
-                    ? 'success'
-                    : 'info'
-              }
-            />
+            <Badge label={getMissionStatusLabel(mission.status)} variant={statusTone} />
           </View>
         </View>
 
-        {!isRequesterView && (
-          <Text className="text-center font-sans text-xs text-text-secondary">
-            Requester · 요청자 · {mission.requesterName}
-          </Text>
-        )}
-
-        <View className="items-center gap-1 pt-1">
-          <Text className="text-center font-sans text-sm text-text-secondary">
-            {mission.address}
-          </Text>
-          <View className="flex-row items-center gap-1.5">
-            <Text className="font-sans text-xs text-text-secondary">
-              {isRequesterView ? 'Reward · 리워드' : 'Earned · 수익'}
-            </Text>
-            <Text className="text-sm font-sans-semibold text-text-primary">
-              ${mission.rewardAmount}
-            </Text>
+        <View className="items-center">
+          <View className="w-full max-w-[330px] gap-1 pt-1">
+            {!isRequesterView && (
+              <Text className="font-sans text-xs text-text-secondary">
+                Requester · 요청자 · {mission.requesterName}
+              </Text>
+            )}
+            <Text className="font-sans text-sm text-text-secondary">{mission.address}</Text>
+            <View className="flex-row items-center gap-1.5">
+              <Text className="font-sans text-xs text-text-secondary">
+                {isRequesterView ? 'Reward · 리워드' : 'Earned · 수익'}
+              </Text>
+              <Text className="text-sm font-sans-semibold text-text-primary">
+                ${mission.rewardAmount}
+              </Text>
+            </View>
           </View>
         </View>
 
