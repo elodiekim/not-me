@@ -70,7 +70,7 @@ export function MissionHistoryDetailScreen() {
         <Text className="ml-4 text-lg font-sans-semibold text-text-primary">Mission Detail</Text>
       </View>
 
-      <View className="flex-1 gap-5 px-6">
+      <View className="flex-1 gap-5 px-6 pt-4">
         <View className="items-center gap-2">
           <Image source={category.icon} style={{ width: 56, height: 56 }} resizeMode="contain" />
           <Text className="text-2xl font-sans-bold text-text-primary">{category.title}</Text>
