@@ -48,7 +48,7 @@ function TimelineNode({
         <Text className="text-sm font-sans-semibold text-text-primary">{title}</Text>
         <Text className="mt-0.5 text-xs text-text-disabled">{date}</Text>
         {description && (
-          <Text className="mt-1.5 text-sm leading-5 text-text-secondary">{description}</Text>
+          <Text className="mt-3 text-sm leading-5 text-text-secondary">{description}</Text>
         )}
       </View>
     </View>
@@ -139,7 +139,7 @@ export function MissionHistoryDetailScreen() {
           </Text>
         )}
 
-        <View className="items-center gap-1">
+        <View className="items-center gap-1 pt-1">
           <Text className="text-center font-sans text-sm text-text-secondary">
             {mission.address}
           </Text>
