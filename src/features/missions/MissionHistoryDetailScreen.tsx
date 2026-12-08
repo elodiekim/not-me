@@ -27,6 +27,34 @@ function cancelledReasonCopy(reason: 'requester' | 'timeout' | 'admin' | null): 
   }
 }
 
+function TimelineNode({
+  title,
+  date,
+  description,
+  isLast,
+}: {
+  title: string;
+  date: string;
+  description?: string;
+  isLast: boolean;
+}) {
+  return (
+    <View className="flex-row gap-4">
+      <View className="items-center">
+        <View className="mt-1.5 h-2 w-2 rounded-full bg-text-disabled" />
+        {!isLast && <View className="mt-1 w-px flex-1 bg-[#EEEEEE]" />}
+      </View>
+      <View className={`flex-1 ${isLast ? '' : 'pb-6'}`}>
+        <Text className="text-sm font-sans-semibold text-text-primary">{title}</Text>
+        <Text className="mt-0.5 text-xs text-text-disabled">{date}</Text>
+        {description && (
+          <Text className="mt-1.5 text-sm leading-5 text-text-secondary">{description}</Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
 export function MissionHistoryDetailScreen() {
   const { missionId } = useLocalSearchParams<{ missionId: string }>();
   const router = useRouter();
@@ -44,6 +72,22 @@ export function MissionHistoryDetailScreen() {
   const category = getCategoryInfo(mission.category);
   const isRequesterView = mission.requesterId === session?.user.id;
   const canRequestAgain = isRequesterView && mission.status !== 'requested';
+
+  let secondNode: { title: string; description?: string } | null = null;
+  if (isRequesterView && mission.status === 'cancelled') {
+    secondNode = {
+      title: 'Cancelled · 취소됨',
+      description: cancelledReasonCopy(mission.cancelledReason),
+    };
+  } else if (mission.status === 'completed') {
+    secondNode = {
+      title: 'Completed · 완료',
+      description:
+        isRequesterView && mission.heroName
+          ? `Helped by ${mission.heroName}.\n${mission.heroName}님이 도와줬어요.`
+          : undefined,
+    };
+  }
 
   const handleRequestAgain = () => {
     router.push({
@@ -75,73 +119,64 @@ export function MissionHistoryDetailScreen() {
           <Image source={category.icon} style={{ width: 56, height: 56 }} resizeMode="contain" />
           <Text className="text-2xl font-sans-bold text-text-primary">{category.title}</Text>
           <Text className="font-sans text-sm text-text-secondary">{category.koTitle}</Text>
-          <Badge
-            label={getMissionStatusLabel(mission.status)}
-            variant={
-              mission.status === 'cancelled'
-                ? 'neutral'
-                : mission.status === 'completed'
-                  ? 'success'
-                  : 'info'
-            }
-          />
+          <View className="self-center">
+            <Badge
+              label={getMissionStatusLabel(mission.status)}
+              variant={
+                mission.status === 'cancelled'
+                  ? 'neutral'
+                  : mission.status === 'completed'
+                    ? 'success'
+                    : 'info'
+              }
+            />
+          </View>
         </View>
 
         {!isRequesterView && (
-          <View className="gap-1 rounded-card bg-surface p-4">
-            <Text className="font-sans text-xs text-text-secondary">Requester · 요청자</Text>
-            <Text className="text-base font-sans-semibold text-text-primary">
-              {mission.requesterName}
-            </Text>
-          </View>
+          <Text className="text-center font-sans text-xs text-text-secondary">
+            Requester · 요청자 · {mission.requesterName}
+          </Text>
         )}
 
-        <View className="gap-1 rounded-card bg-surface p-4">
-          <Text className="font-sans text-xs text-text-secondary">Address · 주소</Text>
-          <Text className="text-base font-sans-semibold text-text-primary">{mission.address}</Text>
-        </View>
-
-        <View className="flex-row gap-4">
-          <View className="flex-1 gap-1 rounded-card bg-surface p-4">
+        <View className="items-center gap-1">
+          <Text className="text-center font-sans text-sm text-text-secondary">
+            {mission.address}
+          </Text>
+          <View className="flex-row items-center gap-1.5">
             <Text className="font-sans text-xs text-text-secondary">
-              {isRequesterView ? 'Reward · 리워드' : 'You earned · 수익'}
+              {isRequesterView ? 'Reward · 리워드' : 'Earned · 수익'}
             </Text>
-            <Text className="text-base font-sans-semibold text-text-primary">
+            <Text className="text-sm font-sans-semibold text-text-primary">
               ${mission.rewardAmount}
             </Text>
           </View>
-          <View className="flex-1 gap-1 rounded-card bg-surface p-4">
-            <Text className="font-sans text-xs text-text-secondary">
-              {isRequesterView ? 'Requested · 요청일' : 'Completed · 완료일'}
-            </Text>
-            <Text className="text-base font-sans-semibold text-text-primary">
-              {formatDate(isRequesterView ? mission.createdAt : mission.updatedAt)}
-            </Text>
-          </View>
         </View>
 
-        {isRequesterView && mission.status === 'cancelled' && (
-          <View className="gap-1 rounded-card bg-surface p-4">
-            <Text className="font-sans text-xs text-text-secondary">What happened · 상태</Text>
-            <Text className="font-sans text-sm text-text-primary">
-              {cancelledReasonCopy(mission.cancelledReason)}
-            </Text>
-          </View>
-        )}
-
-        {isRequesterView && mission.status === 'completed' && mission.heroName && (
-          <View className="gap-1 rounded-card bg-surface p-4">
-            <Text className="font-sans text-xs text-text-secondary">Helped by · 도와준 히어로</Text>
-            <Text className="text-base font-sans-semibold text-text-primary">
-              {mission.heroName}
-            </Text>
-          </View>
-        )}
+        <View className="pl-2 pt-2">
+          <TimelineNode
+            title="Requested · 요청일"
+            date={formatDate(mission.createdAt)}
+            isLast={!secondNode}
+          />
+          {secondNode && (
+            <TimelineNode
+              title={secondNode.title}
+              date={formatDate(mission.updatedAt)}
+              description={secondNode.description}
+              isLast
+            />
+          )}
+        </View>
       </View>
 
       {canRequestAgain && (
         <View className="px-6 pb-6">
-          <Button label="Request Again · 다시 요청하기" variant="primary" onPress={handleRequestAgain} />
+          <Button
+            label="Request Again · 다시 요청하기"
+            variant="primary"
+            onPress={handleRequestAgain}
+          />
         </View>
       )}
     </SafeAreaView>
