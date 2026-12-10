@@ -10,6 +10,11 @@ export interface ActivityEvent {
   timestamp: string;
   // Set only for actionable events (e.g. leave-a-review) that should be tappable.
   route?: { pathname: string; params: Record<string, string> };
+  // Drives the row's icon/accent color in the Inbox list — 'action' (needs a
+  // tap), 'review' (a review the Hero received), or 'status' (FYI only).
+  kind: 'action' | 'review' | 'status';
+  // Set only for kind 'review' — rendered as star icons, not baked into message.
+  reviewRating?: number;
 }
 
 function deriveEvent(mission: MissionHistoryEntry): ActivityEvent | null {
@@ -22,17 +27,27 @@ function deriveEvent(mission: MissionHistoryEntry): ActivityEvent | null {
       case 'accepted':
         return {
           ...base,
+          kind: 'status',
           message: `${heroEn} accepted your request.\n${heroKo}님이 요청을 수락했어요`,
         };
       case 'on_the_way':
-        return { ...base, message: `${heroEn} is on the way.\n${heroKo}님이 가는 중이에요` };
+        return {
+          ...base,
+          kind: 'status',
+          message: `${heroEn} is on the way.\n${heroKo}님이 가는 중이에요`,
+        };
       case 'arrived':
-        return { ...base, message: `${heroEn} has arrived.\n${heroKo}님이 도착했어요` };
+        return {
+          ...base,
+          kind: 'status',
+          message: `${heroEn} has arrived.\n${heroKo}님이 도착했어요`,
+        };
       case 'completed':
         // Once reviewed, the action is done — nothing left to surface.
         if (mission.hasReview) return null;
         return {
           ...base,
+          kind: 'action',
           message: `Mission complete — leave a review for ${heroEn}.\n${heroKo}님에게 리뷰를 남겨주세요`,
           // Mission Detail, not straight to the review form — same reasoning
           // as the History tab (see MissionsTabScreen): reached cold, days
@@ -57,6 +72,7 @@ function deriveEvent(mission: MissionHistoryEntry): ActivityEvent | null {
         if (mission.updatedAt !== mission.createdAt) {
           return {
             ...base,
+            kind: 'status',
             message:
               'Your hero backed out — searching again.\n히어로가 수락을 취소했어요 — 다시 찾고 있어요',
           };
@@ -72,10 +88,11 @@ function deriveEvent(mission: MissionHistoryEntry): ActivityEvent | null {
   if (mission.hasReview) {
     const requesterEn = mission.counterpartName ?? 'The requester';
     const requesterKo = mission.counterpartName ?? '요청자';
-    const stars = mission.reviewRating ?? 0;
     return {
       ...base,
-      message: `${requesterEn} left a ★${stars} review.\n${requesterKo}님이 ★${stars} 리뷰를 남겼어요`,
+      kind: 'review',
+      reviewRating: mission.reviewRating ?? 0,
+      message: `${requesterEn} left a review.\n${requesterKo}님이 리뷰를 남겼어요`,
     };
   }
 
