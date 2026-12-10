@@ -2,7 +2,13 @@ import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, LoadingIndicator, RatingRow, SectionHeader } from '../../components/ui';
+import {
+  Button,
+  Card,
+  LoadingIndicator,
+  SectionHeader,
+  StarRatingDisplay,
+} from '../../components/ui';
 import { COLORS } from '../../constants/colors';
 import { useReceivedReviews, useWrittenReviews, type Review } from '../../hooks/useReviews';
 import { useAuthStore } from '../../stores/useAuthStore';
@@ -22,7 +28,7 @@ function ReviewCard({ review, relation }: { review: Review; relation: 'by' | 'fo
     <Card>
       <View className="gap-2">
         <View className="flex-row items-center justify-between">
-          <RatingRow rating={review.rating} />
+          <StarRatingDisplay rating={review.rating} />
           <Text className="font-sans text-xs text-text-secondary">
             {formatReviewDate(review.createdAt)}
           </Text>

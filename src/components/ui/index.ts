@@ -12,4 +12,5 @@ export * from './MissionCard';
 export * from './MissionCardSkeleton';
 export * from './RatingRow';
 export * from './SectionHeader';
+export * from './StarRatingDisplay';
 export * from './Toast';
