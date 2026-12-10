@@ -96,6 +96,10 @@ describe('deriveActivityEvents — hero role', () => {
     expect(event.message).toBe('Minjun left a review.\nMinjun님이 리뷰를 남겼어요');
     expect(event.kind).toBe('review');
     expect(event.reviewRating).toBe(5);
+    expect(event.route).toEqual({
+      pathname: '/mission-detail',
+      params: { missionId: 'mission-1' },
+    });
   });
 
   it('treats a missing rating as 0 rather than throwing', () => {
