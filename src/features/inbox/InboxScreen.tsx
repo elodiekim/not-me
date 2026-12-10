@@ -1,9 +1,9 @@
-import { Feather, Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, LoadingIndicator } from '../../components/ui';
+import { Button, LoadingIndicator, StarRatingDisplay } from '../../components/ui';
 import { COLORS } from '../../constants/colors';
 import { useMissionHistory } from '../../hooks/useMissionHistory';
 import { deriveActivityEvents, type ActivityEvent } from './deriveActivityEvents';
@@ -53,21 +53,7 @@ function ActivityRow({ event }: { event: ActivityEvent }) {
         >
           {event.message}
         </Text>
-        {event.kind === 'review' && (
-          <View className="flex-row gap-0.5">
-            {Array.from({ length: 5 }, (_, index) => {
-              const filled = index < (event.reviewRating ?? 0);
-              return (
-                <Ionicons
-                  key={index}
-                  name={filled ? 'star' : 'star-outline'}
-                  size={13}
-                  color={filled ? COLORS.primary : COLORS.textDisabled}
-                />
-              );
-            })}
-          </View>
-        )}
+        {event.kind === 'review' && <StarRatingDisplay rating={event.reviewRating ?? 0} />}
         <Text className="font-sans text-xs text-text-disabled">
           {formatRelativeTime(event.timestamp)}
         </Text>
