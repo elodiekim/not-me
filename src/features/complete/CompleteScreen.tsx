@@ -170,14 +170,12 @@ export function CompleteScreen() {
   const [error, setError] = useState<string | null>(null);
   const [showAdInterstitial, setShowAdInterstitial] = useState(false);
   // The fake-ad easter egg is tuned for finishing a review right after a live
-  // completion — a visitor re-entering this same screen from the Inbox feed
-  // (days later, reviewing something they'd forgotten) isn't that moment, so
-  // skip straight back to Inbox instead of showing it. Back to Inbox, not
-  // home: that's where they came from, and the mission they just reviewed
-  // (or skipped) naturally drops out of that feed now, a visible sign the
-  // item was handled.
-  const skipAd = source === 'inbox';
-  const finish = () => (skipAd ? router.replace('/inbox') : setShowAdInterstitial(true));
+  // completion (MissionCompleteScreen's own "Leave a Review" button lands here
+  // with no `source`) — reached instead via Mission Detail's "Leave a Review"
+  // button (itself opened from History or Inbox, always after the fact, maybe
+  // days later) isn't that moment, so skip straight home instead of showing it.
+  const skipAd = source === 'detail';
+  const finish = () => (skipAd ? router.replace('/') : setShowAdInterstitial(true));
 
   // Direct/repeat entry to an already-reviewed mission (e.g. a stale link or
   // back-navigation) would otherwise show the form again and hit the DB's

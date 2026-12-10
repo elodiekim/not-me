@@ -126,7 +126,13 @@ export function MissionHistoryDetailScreen() {
     // completion, from Inbox) already replaces rather than stacks, because two
     // screens mounting useMission(missionId) for the same id at once collide
     // over the same Supabase Realtime channel topic and crash on subscribe.
-    router.replace({ pathname: '/complete', params: { missionId: mission.id } });
+    // source: 'detail' tells CompleteScreen to skip the fake-ad easter egg —
+    // reaching it through here is always after the fact, never the live
+    // completion moment that gag is tuned for.
+    router.replace({
+      pathname: '/complete',
+      params: { missionId: mission.id, source: 'detail' },
+    });
   };
 
   return (
