@@ -62,21 +62,21 @@ function TimelineNode({
         <View className="mt-1.5 h-2 w-2 rounded-full bg-text-disabled" />
         {!isLast && <View className="mt-1 w-px flex-1 bg-[#EEEEEE]" />}
       </View>
-      <View
-        className={`flex-1 ${isLast ? '' : 'pb-6'} ${
-          review ? 'rounded-card border border-primary bg-primary/10 p-3' : ''
-        }`}
-      >
+      <View className={`flex-1 ${isLast ? '' : 'pb-6'}`}>
         <Text className="text-sm font-sans-semibold text-text-primary">{title}</Text>
         <Text className="mt-0.5 text-xs text-text-disabled">{date}</Text>
         {description && (
           <Text className="mt-3 text-sm leading-5 text-text-secondary">{description}</Text>
         )}
         {review && (
-          <View className="mt-2 gap-1">
+          <View className="mt-2 gap-1.5">
             <StarRatingDisplay rating={review.rating} />
             {review.comment && (
-              <Text className="text-sm text-text-primary">{`"${review.comment}"`}</Text>
+              <View className="border-l-2 border-[#EEEEEE] pl-3">
+                <Text className="text-sm italic leading-5 text-text-secondary">
+                  {`"${review.comment}"`}
+                </Text>
+              </View>
             )}
           </View>
         )}
