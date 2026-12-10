@@ -93,6 +93,14 @@ function deriveEvent(mission: MissionHistoryEntry): ActivityEvent | null {
       kind: 'review',
       reviewRating: mission.reviewRating ?? 0,
       message: `${requesterEn} left a review.\n${requesterKo}님이 리뷰를 남겼어요`,
+      // Mission Detail, not a review archive — same reasoning as the
+      // leave-a-review prompt above: this is about one specific mission,
+      // so it shows the review inline there instead of dropping the Hero
+      // into their full received/written list with no mission context.
+      route: {
+        pathname: '/mission-detail',
+        params: { missionId: mission.id },
+      },
     };
   }
 

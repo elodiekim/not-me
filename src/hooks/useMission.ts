@@ -10,13 +10,16 @@ export interface MissionWithRequester extends Mission {
   heroRating: number | null;
   heroReviewCount: number;
   hasReview: boolean;
+  // The review's own content — only meaningful when hasReview is true.
+  reviewRating: number | null;
+  reviewComment: string | null;
 }
 
 const MISSION_WITH_REQUESTER_SELECT =
   'id, requester_id, hero_id, category, reward_amount, status, cancelled_reason, address, latitude, longitude, created_at, updated_at, ' +
   'requester:profiles!missions_requester_id_fkey(name), ' +
   'hero:profiles!missions_hero_id_fkey(name, avatar_url, hero_rating, hero_review_count), ' +
-  'reviews(id)';
+  'reviews(id, rating, comment)';
 
 function mapMissionWithRequester(row: any): MissionWithRequester {
   return {
@@ -40,6 +43,8 @@ function mapMissionWithRequester(row: any): MissionWithRequester {
     // reviews.mission_id is unique, so PostgREST embeds this as a single
     // object (or null), not an array, even though it reads like a to-many.
     hasReview: row.reviews != null,
+    reviewRating: row.reviews?.rating ?? null,
+    reviewComment: row.reviews?.comment ?? null,
   };
 }
 

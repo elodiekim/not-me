@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Badge, Button, LoadingIndicator } from '../../components/ui';
+import { Badge, Button, LoadingIndicator, StarRatingDisplay } from '../../components/ui';
 import { getCategoryInfo } from '../../constants/categoryInfo';
 import { getMissionStatusLabel } from '../../constants/mission';
 import { useMission } from '../../hooks/useMission';
@@ -44,11 +44,16 @@ function TimelineNode({
   title,
   date,
   description,
+  review,
   isLast,
 }: {
   title: string;
   date: string;
   description?: string;
+  // The review this mission received — only ever set on the Hero's own
+  // "Completed" node, so the review sits right on the mission it's about
+  // instead of only existing in the Reviews tab's undifferentiated list.
+  review?: { rating: number; comment: string | null };
   isLast: boolean;
 }) {
   return (
@@ -57,11 +62,23 @@ function TimelineNode({
         <View className="mt-1.5 h-2 w-2 rounded-full bg-text-disabled" />
         {!isLast && <View className="mt-1 w-px flex-1 bg-[#EEEEEE]" />}
       </View>
-      <View className={`flex-1 ${isLast ? '' : 'pb-6'}`}>
+      <View
+        className={`flex-1 ${isLast ? '' : 'pb-6'} ${
+          review ? 'rounded-card border border-primary bg-primary/10 p-3' : ''
+        }`}
+      >
         <Text className="text-sm font-sans-semibold text-text-primary">{title}</Text>
         <Text className="mt-0.5 text-xs text-text-disabled">{date}</Text>
         {description && (
           <Text className="mt-3 text-sm leading-5 text-text-secondary">{description}</Text>
+        )}
+        {review && (
+          <View className="mt-2 gap-1">
+            <StarRatingDisplay rating={review.rating} />
+            {review.comment && (
+              <Text className="text-sm text-text-primary">{`"${review.comment}"`}</Text>
+            )}
+          </View>
         )}
       </View>
     </View>
@@ -93,7 +110,11 @@ export function MissionHistoryDetailScreen() {
         ? 'success'
         : 'info';
 
-  let secondNode: { title: string; description?: string } | null = null;
+  let secondNode: {
+    title: string;
+    description?: string;
+    review?: { rating: number; comment: string | null };
+  } | null = null;
   if (mission.status === 'cancelled') {
     secondNode = {
       title: 'Cancelled · 취소됨',
@@ -105,6 +126,10 @@ export function MissionHistoryDetailScreen() {
       description:
         isRequesterView && mission.heroName
           ? `Helped by ${mission.heroName}.\n${mission.heroName}님이 도와줬어요.`
+          : undefined,
+      review:
+        !isRequesterView && mission.hasReview && mission.reviewRating != null
+          ? { rating: mission.reviewRating, comment: mission.reviewComment }
           : undefined,
     };
   }
@@ -190,6 +215,7 @@ export function MissionHistoryDetailScreen() {
               title={secondNode.title}
               date={formatDate(mission.updatedAt)}
               description={secondNode.description}
+              review={secondNode.review}
               isLast
             />
           )}
