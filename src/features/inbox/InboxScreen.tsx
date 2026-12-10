@@ -1,4 +1,4 @@
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -6,7 +6,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, LoadingIndicator } from '../../components/ui';
 import { COLORS } from '../../constants/colors';
 import { useMissionHistory } from '../../hooks/useMissionHistory';
-import { deriveActivityEvents } from './deriveActivityEvents';
+import { deriveActivityEvents, type ActivityEvent } from './deriveActivityEvents';
+
+// Which kind of event this is, at a glance: amber = needs a tap, green = a
+// review the Hero received, blue = a plain status update.
+const ACCENT_CLASS: Record<ActivityEvent['kind'], string> = {
+  action: 'bg-primary',
+  review: 'bg-success',
+  status: 'bg-info',
+};
 
 // Relative time without a date library (new deps are off-limits). Falls back to
 // an absolute date once an event is more than a week old.
@@ -27,6 +35,43 @@ function InboxHeader() {
     <View className="px-6 py-4">
       <Text className="text-lg font-sans-semibold text-text-primary">Inbox</Text>
       <Text className="font-sans text-sm text-text-secondary">받은편지함</Text>
+    </View>
+  );
+}
+
+function ActivityRow({ event }: { event: ActivityEvent }) {
+  const isAction = event.kind === 'action';
+
+  return (
+    <View
+      className={`flex-row gap-3 rounded-card p-4 ${isAction ? 'bg-primary/10' : 'bg-surface'}`}
+    >
+      <View className={`w-1.5 self-stretch rounded-full ${ACCENT_CLASS[event.kind]}`} />
+      <View className="flex-1 gap-1">
+        <Text
+          className={`text-sm text-text-primary ${isAction ? 'font-sans-semibold' : 'font-sans'}`}
+        >
+          {event.message}
+        </Text>
+        {event.kind === 'review' && (
+          <View className="flex-row gap-0.5">
+            {Array.from({ length: 5 }, (_, index) => {
+              const filled = index < (event.reviewRating ?? 0);
+              return (
+                <Ionicons
+                  key={index}
+                  name={filled ? 'star' : 'star-outline'}
+                  size={13}
+                  color={filled ? COLORS.primary : COLORS.textDisabled}
+                />
+              );
+            })}
+          </View>
+        )}
+        <Text className="font-sans text-xs text-text-disabled">
+          {formatRelativeTime(event.timestamp)}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -108,28 +153,22 @@ export function InboxScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <InboxHeader />
       <ScrollView contentContainerStyle={{ padding: 24, gap: 12 }} refreshControl={refreshControl}>
-        {events.map((event) => {
-          const row = (
-            <View className="gap-1 rounded-card bg-surface p-4">
-              <Text className="text-sm font-sans-semibold text-text-primary">{event.message}</Text>
-              <Text className="font-sans text-xs text-text-secondary">
-                {formatRelativeTime(event.timestamp)}
-              </Text>
-            </View>
-          );
-          return event.route ? (
+        {events.map((event) =>
+          event.route ? (
             <Pressable
               key={event.id}
               accessibilityRole="button"
               accessibilityLabel={event.message}
               onPress={() => router.push(event.route as never)}
             >
-              {row}
+              <ActivityRow event={event} />
             </Pressable>
           ) : (
-            <View key={event.id}>{row}</View>
-          );
-        })}
+            <View key={event.id}>
+              <ActivityRow event={event} />
+            </View>
+          ),
+        )}
       </ScrollView>
     </SafeAreaView>
   );

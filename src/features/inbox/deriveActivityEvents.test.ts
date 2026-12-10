@@ -55,6 +55,7 @@ describe('deriveActivityEvents — user role', () => {
       pathname: '/mission-detail',
       params: { missionId: 'm-42' },
     });
+    expect(event.kind).toBe('action');
   });
 
   it('produces no event once a completed mission has been reviewed', () => {
@@ -92,14 +93,16 @@ describe('deriveActivityEvents — hero role', () => {
     const [event] = deriveActivityEvents([
       entry({ role: 'hero', status: 'completed', hasReview: true, reviewRating: 5 }),
     ]);
-    expect(event.message).toBe('Minjun left a ★5 review.\nMinjun님이 ★5 리뷰를 남겼어요');
+    expect(event.message).toBe('Minjun left a review.\nMinjun님이 리뷰를 남겼어요');
+    expect(event.kind).toBe('review');
+    expect(event.reviewRating).toBe(5);
   });
 
-  it('treats a missing rating as ★0 rather than throwing', () => {
+  it('treats a missing rating as 0 rather than throwing', () => {
     const [event] = deriveActivityEvents([
       entry({ role: 'hero', status: 'completed', hasReview: true, reviewRating: null }),
     ]);
-    expect(event.message).toBe('Minjun left a ★0 review.\nMinjun님이 ★0 리뷰를 남겼어요');
+    expect(event.reviewRating).toBe(0);
   });
 
   it('produces no event when there is no review yet', () => {
