@@ -33,14 +33,16 @@ function deriveEvent(mission: MissionHistoryEntry): ActivityEvent | null {
         if (mission.hasReview) return null;
         return {
           ...base,
-          message: 'Mission complete — leave a review.\n미션이 완료됐어요 — 리뷰를 남겨주세요',
-          // source: 'inbox' tells CompleteScreen to skip the fake-ad easter
-          // egg for this entry — that gag is tuned for the moment right
-          // after a live completion (MissionCompleteScreen's own "Leave a
-          // Review" button), not a delayed revisit days later from Inbox.
+          message: `Mission complete — leave a review for ${heroEn}.\n${heroKo}님에게 리뷰를 남겨주세요`,
+          // Mission Detail, not straight to the review form — same reasoning
+          // as the History tab (see MissionsTabScreen): reached cold, days
+          // later, with possibly several of these in the feed, a bare "Mission
+          // Complete!" form with no address/date/hero name can't tell them
+          // apart. Detail shows that context and carries the same
+          // "Leave a Review" action as its bottom button.
           route: {
-            pathname: '/complete',
-            params: { missionId: mission.id, source: 'inbox' },
+            pathname: '/mission-detail',
+            params: { missionId: mission.id },
           },
         };
       case 'requested':

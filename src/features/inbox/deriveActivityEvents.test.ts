@@ -49,11 +49,11 @@ describe('deriveActivityEvents — user role', () => {
       entry({ status: 'completed', hasReview: false, id: 'm-42' }),
     ]);
     expect(event.message).toBe(
-      'Mission complete — leave a review.\n미션이 완료됐어요 — 리뷰를 남겨주세요',
+      'Mission complete — leave a review for Minjun.\nMinjun님에게 리뷰를 남겨주세요',
     );
     expect(event.route).toEqual({
-      pathname: '/complete',
-      params: { missionId: 'm-42', source: 'inbox' },
+      pathname: '/mission-detail',
+      params: { missionId: 'm-42' },
     });
   });
 
