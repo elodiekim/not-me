@@ -31,7 +31,11 @@ export function ProfileScreen() {
   // otherwise pop the native spinner without the user ever pulling down.
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
   const requestedCount = (missions ?? []).filter((item) => item.role === 'user').length;
-  const helpedCount = (missions ?? []).filter((item) => item.role === 'hero').length;
+  // completed only, same filter as totalEarned below — an accepted-but-not-yet-
+  // finished (or cancelled-after-accepting) mission hasn't actually helped anyone.
+  const helpedCount = (missions ?? []).filter(
+    (item) => item.role === 'hero' && item.status === 'completed',
+  ).length;
   const totalEarned = (missions ?? [])
     .filter((item) => item.role === 'hero' && item.status === 'completed')
     .reduce((sum, item) => sum + item.rewardAmount, 0);
