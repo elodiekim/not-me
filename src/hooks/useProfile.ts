@@ -13,7 +13,7 @@ async function fetchProfile(userId: string): Promise<Profile> {
   const { data, error } = await supabase
     .from('profiles')
     .select(
-      'id, name, avatar_url, hero_rating, hero_review_count, is_active, hero_approved, created_at, updated_at, profile_private(phone)',
+      'id, name, avatar_url, hero_rating, hero_review_count, is_active, hero_approved, notify_mission_updates, notify_reviews, created_at, updated_at, profile_private(phone)',
     )
     .eq('id', userId)
     .single();
@@ -34,6 +34,8 @@ async function fetchProfile(userId: string): Promise<Profile> {
     heroReviewCount: data.hero_review_count,
     isActive: data.is_active,
     heroApproved: data.hero_approved,
+    notifyMissionUpdates: data.notify_mission_updates,
+    notifyReviews: data.notify_reviews,
     createdAt: data.created_at,
     updatedAt: data.updated_at,
   };

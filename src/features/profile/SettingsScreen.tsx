@@ -23,10 +23,10 @@ const SETTINGS_ITEMS: { icon: keyof typeof Feather.glyphMap; label: string; koLa
   { icon: 'info', label: 'About NotMe', koLabel: 'NotMe 소개' },
 ];
 
-// Only Account and About NotMe are wired up so far — Notifications/Help have
-// no destination yet, so they fall through to undefined (no-op tap).
 const SETTINGS_ROUTES: Partial<Record<string, string>> = {
   Account: '/edit-profile',
+  Notifications: '/notifications',
+  Help: '/help',
   'About NotMe': '/about',
 };
 
