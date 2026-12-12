@@ -7,6 +7,8 @@ export interface Profile {
   heroReviewCount: number;
   isActive: boolean;
   heroApproved: boolean;
+  notifyMissionUpdates: boolean;
+  notifyReviews: boolean;
   createdAt: string;
   updatedAt: string;
 }
