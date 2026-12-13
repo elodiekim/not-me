@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Toast } from '../../components/ui';
+import { useInboxUnread } from '../../hooks/useInboxUnread';
 import { BecomeHeroSection } from './components/BecomeHeroSection';
 import { HeroSection } from './components/HeroSection';
 import { HomeHeader } from './components/HomeHeader';
@@ -10,6 +11,7 @@ import { HomeHeader } from './components/HomeHeader';
 export function HomeScreen() {
   const router = useRouter();
   const { cancelled } = useLocalSearchParams<{ cancelled?: string }>();
+  const hasUnread = useInboxUnread();
   // A single toast slot shared by every transient banner on Home (cancel confirmation,
   // etc). null = nothing showing. Only one shows at a time.
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export function HomeScreen() {
           button spacing). */}
       <ScrollView contentContainerStyle={{ padding: 24, gap: 36 }}>
         <View className="gap-8">
-          <HomeHeader onBellPress={() => router.push('/inbox')} />
+          <HomeHeader onBellPress={() => router.push('/inbox')} hasUnread={hasUnread} />
           <HeroSection />
         </View>
         <BecomeHeroSection onPress={() => router.push('/hero')} />

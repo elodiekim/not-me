@@ -1,13 +1,13 @@
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, LoadingIndicator, StarRatingDisplay } from '../../components/ui';
 import { COLORS } from '../../constants/colors';
-import { useMissionHistory } from '../../hooks/useMissionHistory';
-import { useProfile } from '../../hooks/useProfile';
-import { deriveActivityEvents, type ActivityEvent } from './deriveActivityEvents';
+import { useInboxEvents } from '../../hooks/useInboxEvents';
+import { useInboxSeenStore } from '../../stores/useInboxSeenStore';
+import type { ActivityEvent } from './deriveActivityEvents';
 
 // Which kind of event this is, at a glance: amber = needs a tap, green = a
 // review the Hero received, blue = a plain status update.
@@ -65,21 +65,15 @@ function ActivityRow({ event }: { event: ActivityEvent }) {
 
 export function InboxScreen() {
   const router = useRouter();
-  const { data: missions, isLoading, isError, refetch } = useMissionHistory();
-  const { data: profile } = useProfile();
+  const { events, isLoading, isError, refetch } = useInboxEvents();
+  const markSeen = useInboxSeenStore((state) => state.markSeen);
   // Tied to the pull gesture only — see ProfileScreen for why isRefetching isn't used here.
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
 
-  // Settings > Notifications toggles — defaults to shown (true) while the
-  // profile is still loading, so the feed doesn't flash empty first.
-  const events = useMemo(() => {
-    const all = deriveActivityEvents(missions ?? []);
-    return all.filter((event) =>
-      event.kind === 'review'
-        ? (profile?.notifyReviews ?? true)
-        : (profile?.notifyMissionUpdates ?? true),
-    );
-  }, [missions, profile]);
+  // Opening Inbox clears Home's unread dot, regardless of how it was reached.
+  useEffect(() => {
+    markSeen();
+  }, [markSeen]);
 
   const handleRefresh = async () => {
     setIsManualRefreshing(true);
