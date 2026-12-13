@@ -394,6 +394,11 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - **Help**(`app/help.tsx` → `HelpScreen`): 새 백엔드 없이 정적 FAQ 6문항(NotMe 소개/리워드 전달 방식(인앱 결제 없음 명시)/히어로 되는 법/수락 후 취소/리뷰 동작/계정 삭제)
   - `SettingsScreen.tsx`의 `SETTINGS_ROUTES`에 두 라우트 연결
   - 검증: expo web + Playwright(QA 시드) — Notifications 토글 끄기→새로고침 후에도 유지(DB persist) 확인, Inbox 이동해 토글 끈 종류(미션 상태 업데이트)의 이벤트가 실제로 안 보이고 리뷰 이벤트만 남는 것 스크린샷으로 확인, 토글 원복, Help 화면 렌더 확인. `npx tsc --noEmit`/`npx eslint .` 통과
+- [x] **Home 벨 아이콘에 안읽음 표시 추가** (디자인 리뷰에서 발견 · 완료 · 2026-12-13) — Inbox가 실제 활동 피드가 된 이후에도 벨 아이콘은 정적이라 새 소식이 있어도 티가 안 나던 문제
+  - 새 테이블 없이 로컬 전용으로 구현: `inboxSeenStorage.ts`(AsyncStorage, `hasOnboarded`와 동일한 단일 키 패턴, 유저별 구분 안 함) + `useInboxSeenStore`(zustand, `useOnboardingStore`와 동일한 모듈 로드 시 hydrate 패턴)에 `lastSeenAt` 저장
+  - `InboxScreen.tsx`의 이벤트 필터링 로직(`deriveActivityEvents` + Notifications 설정 반영)을 `useInboxEvents` 훅으로 추출해 Inbox 화면과 안읽음 판정이 같은 로직 공유(중복 제거) — `useInboxUnread`가 가장 최신 이벤트 timestamp와 `lastSeenAt` 비교해서 `boolean` 반환
+  - `HomeHeader.tsx`에 `hasUnread` prop 추가, true면 벨 아이콘 위에 작은 빨간 점(`bg-danger`) 오버레이. `InboxScreen`은 마운트 시 `markSeen()` 호출해 점 해제
+  - 검증: expo web + Playwright(QA 시드) — 로그인 직후 Home에 빨간 점 표시 확인 → Inbox 진입 → Home 복귀 시 점 사라짐 확인 → 페이지 전체 새로고침(앱 재실행 시뮬레이션) 후에도 계속 사라진 상태 유지(AsyncStorage persist) 확인. `npx tsc --noEmit`/`npx eslint .` 통과
 - [ ] **proud cat 무늬 수정** — `assets/characters/proud-cat.png`(온보딩 3번째 슬라이드에서 사용) 무늬 디자인 손보기
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
