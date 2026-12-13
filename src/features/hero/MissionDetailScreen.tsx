@@ -1,10 +1,11 @@
 import { Feather } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Badge, Button, LoadingIndicator } from '../../components/ui';
 import { useAcceptMission } from '../../hooks/useAcceptMission';
+import { goToActiveHeroMission, useActiveMission } from '../../hooks/useActiveMission';
 import { useMission } from '../../hooks/useMission';
 import { getCategoryInfo } from '../../constants/categoryInfo';
 import { LocationCard } from './components/LocationCard';
@@ -16,6 +17,20 @@ export function MissionDetailScreen() {
   const { data: mission, isLoading, isError, refetch } = useMission(id);
   const acceptMission = useAcceptMission();
   const [acceptError, setAcceptError] = useState<string | null>(null);
+
+  // One mission at a time: this screen is normally only reachable via Nearby
+  // Missions' own guard, but a hero could accept a different mission in another
+  // tab/session while this one's still open, so Accept gets the same check
+  // right before the mutation — same reasoning as ConfirmLocationScreen's guard
+  // on the requester side.
+  const { data: activeHeroMission } = useActiveMission('hero');
+  useFocusEffect(
+    useCallback(() => {
+      if (activeHeroMission && activeHeroMission.id !== id) {
+        goToActiveHeroMission(router, activeHeroMission.id);
+      }
+    }, [activeHeroMission, id, router]),
+  );
 
   if (isLoading) {
     return <LoadingIndicator message="Loading mission..." />;

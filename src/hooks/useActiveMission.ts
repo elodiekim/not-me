@@ -4,10 +4,16 @@ import { supabase } from '../services/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
 import type { MissionStatus } from '../types/Mission';
 
-// A requester's mission is "active" while it's still in flight — one of these.
-// Used to block a second request while one is already going (RequestScreen and
-// ConfirmLocationScreen). 'arrived' counts too: the hero is literally at the
-// door, which is the last moment a second request would make sense.
+export type ActiveMissionRole = 'user' | 'hero';
+
+// A mission is "active" (for either side) while it's still in flight — one of
+// these. Used to block a second request while one is already going (RequestScreen
+// and ConfirmLocationScreen), and a second accept while a hero is already on one
+// (NearbyMissionsScreen and MissionDetailScreen). 'arrived' counts too: that's
+// the last moment either a second request or a second accept would make sense.
+// 'requested' only ever matches the 'user' role in practice — hero_id is null
+// until accept sets both it and the status together — so reusing one list for
+// both roles is safe.
 const ACTIVE_STATUSES: MissionStatus[] = ['requested', 'accepted', 'on_the_way', 'arrived'];
 
 export interface ActiveMission {
@@ -15,11 +21,15 @@ export interface ActiveMission {
   status: MissionStatus;
 }
 
-async function fetchActiveMission(userId: string): Promise<ActiveMission | null> {
+async function fetchActiveMission(
+  userId: string,
+  role: ActiveMissionRole,
+): Promise<ActiveMission | null> {
+  const column = role === 'user' ? 'requester_id' : 'hero_id';
   const { data, error } = await supabase
     .from('missions')
     .select('id, status')
-    .eq('requester_id', userId)
+    .eq(column, userId)
     .in('status', ACTIVE_STATUSES)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -31,12 +41,12 @@ async function fetchActiveMission(userId: string): Promise<ActiveMission | null>
   return { id: data.id, status: data.status };
 }
 
-export function useActiveMission() {
+export function useActiveMission(role: ActiveMissionRole = 'user') {
   const userId = useAuthStore((state) => state.session?.user.id);
 
   return useQuery({
-    queryKey: ['activeMission', userId],
-    queryFn: () => fetchActiveMission(userId as string),
+    queryKey: ['activeMission', role, userId],
+    queryFn: () => fetchActiveMission(userId as string, role),
     enabled: !!userId,
   });
 }
@@ -53,4 +63,12 @@ export function useActiveMission() {
 export function goToActiveMission(router: ReturnType<typeof useRouter>, missionId: string) {
   router.dismissTo('/');
   router.push({ pathname: '/mission-status', params: { missionId } });
+}
+
+// Same idea for the hero side: NearbyMissionsScreen and MissionDetailScreen both
+// redirect here whenever a hero already has a mission in flight, collapsing back
+// to Home first so back from Active Mission always lands there either way.
+export function goToActiveHeroMission(router: ReturnType<typeof useRouter>, missionId: string) {
+  router.dismissTo('/');
+  router.push({ pathname: '/hero/active', params: { id: missionId } });
 }

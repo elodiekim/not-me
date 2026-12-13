@@ -1,10 +1,11 @@
 import { Feather } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, LoadingIndicator, MissionCard, MissionCardSkeleton } from '../../components/ui';
+import { goToActiveHeroMission, useActiveMission } from '../../hooks/useActiveMission';
 import { useNearbyMissions } from '../../hooks/useNearbyMissions';
 import { useProfile } from '../../hooks/useProfile';
 import type { MissionWithRequester } from '../../hooks/useMission';
@@ -81,6 +82,9 @@ function useCurrentCoords() {
 export function NearbyMissionsScreen() {
   const router = useRouter();
   const { data: profile, isLoading: isProfileLoading } = useProfile();
+  // One mission at a time: a hero already on a mission gets sent straight to it
+  // instead of browsing (and potentially accepting) another one.
+  const { data: activeHeroMission, isLoading: isCheckingActiveHero } = useActiveMission('hero');
   // Gated on hero_approved: the RLS restrictive policy (0022) would filter the
   // result to empty anyway, but skipping the query entirely avoids a wasted
   // request for someone who can't see anything, and lets us show why instead
@@ -89,6 +93,18 @@ export function NearbyMissionsScreen() {
   const heroCoords = useCurrentCoords();
   // Tied to the pull gesture only — see ProfileScreen for why isRefetching isn't used here.
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+
+  // useFocusEffect, not useEffect: this screen stays mounted underneath
+  // Mission Detail -> Active Mission after accepting — a plain effect would
+  // fire the moment that accept's invalidation resolved, yanking Mission
+  // Detail out from under the hero before they even see the Accepted state.
+  useFocusEffect(
+    useCallback(() => {
+      if (activeHeroMission) {
+        goToActiveHeroMission(router, activeHeroMission.id);
+      }
+    }, [activeHeroMission, router]),
+  );
 
   const rankedMissions = useMemo(
     () => rankByDistance(missions ?? [], heroCoords),
@@ -114,6 +130,14 @@ export function NearbyMissionsScreen() {
       colors={[COLORS.primary]}
     />
   );
+
+  if (isCheckingActiveHero || activeHeroMission) {
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-background" edges={['top']}>
+        <LoadingIndicator />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>

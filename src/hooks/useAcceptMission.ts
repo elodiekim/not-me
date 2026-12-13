@@ -24,6 +24,9 @@ export function useAcceptMission() {
       queryClient.invalidateQueries({ queryKey: ['mission', missionId] });
       queryClient.invalidateQueries({ queryKey: ['nearbyMissions'] });
       queryClient.invalidateQueries({ queryKey: ['missionHistory'] });
+      // Without this the one-mission-at-a-time guard on NearbyMissionsScreen/
+      // MissionDetailScreen keeps reading a stale "no active mission" result.
+      queryClient.invalidateQueries({ queryKey: ['activeMission'] });
     },
   });
 }
