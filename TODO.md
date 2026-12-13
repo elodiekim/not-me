@@ -404,6 +404,8 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - 가드 2곳: `NearbyMissionsScreen`(목록 자체를 안 보여줌, `RequestScreen`과 동일한 포커스 이펙트 패턴) + `MissionDetailScreen`(다른 탭에서 이미 수락한 경우까지 커버하는 2차 방어, `ConfirmLocationScreen`과 동일한 이유)
   - `useAcceptMission`/`useCancelAcceptedMission`에 `['activeMission']` 무효화 추가(기존엔 빠져있어서 수락/백아웃 직후 가드가 캐시된 값을 못 보고 있었음 — `useUpdateMissionStatus`는 이미 하고 있었음)
   - 검증: expo web + Playwright(QA 시드 3계정) — 히어로가 미션 A 수락 후 ① Nearby Missions 진입 시도 → Active Mission(A)으로 즉시 리다이렉트 ② 다른 미션 B의 Detail 페이지 직접 접근 시도 → 역시 Active Mission(A)으로 리다이렉트 ③ A를 백아웃(Cancel)한 뒤에는 Nearby Missions가 정상적으로 다시 열리는 것까지 스크린샷으로 확인. `npx tsc --noEmit`/`npx eslint .` 통과
+- [x] **하단 탭바 Inbox 아이콘에도 안읽음 표시 추가** (디자인 리뷰에서 발견 · 완료 · 2026-12-14) — Home 벨 아이콘에는 안읽음 점이 있는데(바로 위 항목), 정작 더 보편적인 위치인 하단 탭바 Inbox 아이콘엔 없어서 Mission/Profile 탭에 있을 때는 새 소식을 알 길이 없던 문제. 새 로직 없이 기존 `useInboxUnread()` 훅 그대로 재사용 — `app/(tabs)/_layout.tsx`에 `InboxTabIcon` 컴포넌트 추가, `HomeHeader`와 동일한 `absolute` 빨간 점 오버레이 패턴
+  - 검증: expo web + Playwright(QA 시드) — Mission 탭에 있는 상태에서도 Inbox 탭 아이콘에 빨간 점 표시 확인 → Inbox 진입 후 Mission 탭으로 돌아오면 점 사라짐 확인. `npx tsc --noEmit`/`npx eslint .` 통과
 - [ ] **proud cat 무늬 수정** — `assets/characters/proud-cat.png`(온보딩 3번째 슬라이드에서 사용) 무늬 디자인 손보기
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
