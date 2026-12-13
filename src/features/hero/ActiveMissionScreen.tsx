@@ -21,7 +21,11 @@ export function ActiveMissionScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   if (isLoading) {
-    return <LoadingIndicator message="Loading mission..." />;
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-background" edges={['top']}>
+        <LoadingIndicator message="Loading mission..." />
+      </SafeAreaView>
+    );
   }
 
   if (isError || !mission) {

@@ -191,7 +191,11 @@ export function CompleteScreen() {
   }, [mission, router, showAdInterstitial]);
 
   if (isLoading || (mission?.hasReview && !showAdInterstitial)) {
-    return <LoadingIndicator message="Loading mission..." />;
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-background" edges={['top']}>
+        <LoadingIndicator message="Loading mission..." />
+      </SafeAreaView>
+    );
   }
 
   // Without this, a failed fetch fell through to the form below with a silently

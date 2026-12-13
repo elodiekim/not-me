@@ -21,7 +21,11 @@ export function EditProfileScreen() {
   const { data: profile, isLoading, isError } = useProfile();
 
   if (isLoading) {
-    return <LoadingIndicator message="Loading your profile..." />;
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-background" edges={['top']}>
+        <LoadingIndicator message="Loading your profile..." />
+      </SafeAreaView>
+    );
   }
 
   if (isError || !profile) {

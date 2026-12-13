@@ -406,6 +406,9 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - 검증: expo web + Playwright(QA 시드 3계정) — 히어로가 미션 A 수락 후 ① Nearby Missions 진입 시도 → Active Mission(A)으로 즉시 리다이렉트 ② 다른 미션 B의 Detail 페이지 직접 접근 시도 → 역시 Active Mission(A)으로 리다이렉트 ③ A를 백아웃(Cancel)한 뒤에는 Nearby Missions가 정상적으로 다시 열리는 것까지 스크린샷으로 확인. `npx tsc --noEmit`/`npx eslint .` 통과
 - [x] **하단 탭바 Inbox 아이콘에도 안읽음 표시 추가** (디자인 리뷰에서 발견 · 완료 · 2026-12-14) — Home 벨 아이콘에는 안읽음 점이 있는데(바로 위 항목), 정작 더 보편적인 위치인 하단 탭바 Inbox 아이콘엔 없어서 Mission/Profile 탭에 있을 때는 새 소식을 알 길이 없던 문제. 새 로직 없이 기존 `useInboxUnread()` 훅 그대로 재사용 — `app/(tabs)/_layout.tsx`에 `InboxTabIcon` 컴포넌트 추가, `HomeHeader`와 동일한 `absolute` 빨간 점 오버레이 패턴
   - 검증: expo web + Playwright(QA 시드) — Mission 탭에 있는 상태에서도 Inbox 탭 아이콘에 빨간 점 표시 확인 → Inbox 진입 후 Mission 탭으로 돌아오면 점 사라짐 확인. `npx tsc --noEmit`/`npx eslint .` 통과
+- [x] **로딩 스피너가 화면 상단에 치우쳐 뜨던 문제 (7개 화면)** (공용 컴포넌트 리뷰에서 발견 · 완료 · 2026-12-14) — `LoadingIndicator`는 `flex-1`/배경색이 없는 단순 컴포넌트인데, 7개 화면이 로딩 상태를 `return <LoadingIndicator .../>`로 래퍼 없이 바로 반환하고 있어서 스피너가 화면 중앙이 아니라 콘텐츠 크기만큼만 차지한 채 상단에 붙고 배경도 앱 색(`bg-background`)이 아니라 기본 회색으로 비치던 문제. 다른 화면들이 이미 쓰고 있던 `<SafeAreaView className="flex-1 items-center justify-center bg-background" edges={['top']}>` 래퍼를 그대로 적용
+  - 대상: `MissionHistoryDetailScreen.tsx`, `CompleteScreen.tsx`, `MissionScreen.tsx`, `ProfileScreen.tsx`, `EditProfileScreen.tsx`, `hero/MissionDetailScreen.tsx`, `hero/ActiveMissionScreen.tsx`
+  - 검증: Playwright로 Supabase REST 호출(`profiles`/`missions`)에 인위적 지연을 걸어 로딩 상태를 강제로 오래 유지시킨 뒤 스크린샷 — 수정 전(상단에 붕 뜸, 회색 배경) / 수정 후(화면 중앙, 흰 배경) 비교 확인. `npx tsc --noEmit`/`npx eslint .` 통과
 - [ ] **proud cat 무늬 수정** — `assets/characters/proud-cat.png`(온보딩 3번째 슬라이드에서 사용) 무늬 디자인 손보기
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
