@@ -399,6 +399,11 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - `InboxScreen.tsx`의 이벤트 필터링 로직(`deriveActivityEvents` + Notifications 설정 반영)을 `useInboxEvents` 훅으로 추출해 Inbox 화면과 안읽음 판정이 같은 로직 공유(중복 제거) — `useInboxUnread`가 가장 최신 이벤트 timestamp와 `lastSeenAt` 비교해서 `boolean` 반환
   - `HomeHeader.tsx`에 `hasUnread` prop 추가, true면 벨 아이콘 위에 작은 빨간 점(`bg-danger`) 오버레이. `InboxScreen`은 마운트 시 `markSeen()` 호출해 점 해제
   - 검증: expo web + Playwright(QA 시드) — 로그인 직후 Home에 빨간 점 표시 확인 → Inbox 진입 → Home 복귀 시 점 사라짐 확인 → 페이지 전체 새로고침(앱 재실행 시뮬레이션) 후에도 계속 사라진 상태 유지(AsyncStorage persist) 확인. `npx tsc --noEmit`/`npx eslint .` 통과
+- [x] **히어로가 동시에 여러 미션을 수락할 수 있던 문제 → 한 번에 하나로 제한** (디자인 리뷰에서 발견 · 완료 · 2026-12-13) — 요청자 쪽은 "활성 요청 1개" 가드(`useActiveMission`)가 있는데 히어로 쪽엔 대응하는 제한이 전혀 없어서, 미션 A로 이동 중이어도 Nearby Missions에서 미션 B를 또 수락할 수 있던 문제. DB 제약 없이 요청자 가드와 동일한 레벨(클라이언트 전용)로 구현 — 요청자 쪽도 DB 제약 없이 클라이언트 가드뿐이라 비대칭 아님
+  - `useActiveMission.ts`에 `role: 'user' | 'hero'` 파라미터 추가(쿼리 컬럼만 `requester_id`/`hero_id`로 분기, 상태 목록은 재사용 — `hero_id`는 수락 시점에만 채워지므로 'requested' 상태가 hero 역할과 잘못 매칭될 일 없음), 쿼리 키 `['activeMission', role, userId]`. 요청자 쪽 기존 호출부(`RequestScreen`/`ConfirmLocationScreen`)는 기본값 `'user'`라 변경 없음. `goToActiveHeroMission` 헬퍼(기존 `goToActiveMission`과 동일한 `dismissTo('/')` 패턴)로 `/hero/active`로 리다이렉트
+  - 가드 2곳: `NearbyMissionsScreen`(목록 자체를 안 보여줌, `RequestScreen`과 동일한 포커스 이펙트 패턴) + `MissionDetailScreen`(다른 탭에서 이미 수락한 경우까지 커버하는 2차 방어, `ConfirmLocationScreen`과 동일한 이유)
+  - `useAcceptMission`/`useCancelAcceptedMission`에 `['activeMission']` 무효화 추가(기존엔 빠져있어서 수락/백아웃 직후 가드가 캐시된 값을 못 보고 있었음 — `useUpdateMissionStatus`는 이미 하고 있었음)
+  - 검증: expo web + Playwright(QA 시드 3계정) — 히어로가 미션 A 수락 후 ① Nearby Missions 진입 시도 → Active Mission(A)으로 즉시 리다이렉트 ② 다른 미션 B의 Detail 페이지 직접 접근 시도 → 역시 Active Mission(A)으로 리다이렉트 ③ A를 백아웃(Cancel)한 뒤에는 Nearby Missions가 정상적으로 다시 열리는 것까지 스크린샷으로 확인. `npx tsc --noEmit`/`npx eslint .` 통과
 - [ ] **proud cat 무늬 수정** — `assets/characters/proud-cat.png`(온보딩 3번째 슬라이드에서 사용) 무늬 디자인 손보기
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)

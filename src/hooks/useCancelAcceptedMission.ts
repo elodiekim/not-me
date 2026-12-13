@@ -36,6 +36,10 @@ export function useCancelAcceptedMission() {
       queryClient.invalidateQueries({ queryKey: ['mission', missionId] });
       queryClient.invalidateQueries({ queryKey: ['missionHistory'] });
       queryClient.invalidateQueries({ queryKey: ['nearbyMissions'] });
+      // Backing out frees the hero up to accept something else — without this
+      // the one-mission-at-a-time guard keeps reading the mission being backed
+      // out of as still active.
+      queryClient.invalidateQueries({ queryKey: ['activeMission'] });
     },
   });
 }
