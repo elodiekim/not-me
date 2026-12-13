@@ -1,7 +1,25 @@
 import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../../src/constants/colors';
+import { useInboxUnread } from '../../src/hooks/useInboxUnread';
+
+// Same unread dot as Home's bell icon (HomeHeader) — this is the more
+// expected place for it (a tab badge), reusing the same hook so there's one
+// source of truth for "is there unseen activity."
+function InboxTabIcon({ color, size }: { color: string; size: number }) {
+  const hasUnread = useInboxUnread();
+
+  return (
+    <View>
+      <Feather name="inbox" size={size} color={color} />
+      {hasUnread && (
+        <View className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border border-background bg-danger" />
+      )}
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   // react-navigation's own BottomTabBar normally adds insets.bottom to the
@@ -60,7 +78,7 @@ export default function TabsLayout() {
         name="inbox"
         options={{
           title: 'Inbox',
-          tabBarIcon: ({ color, size }) => <Feather name="inbox" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <InboxTabIcon color={color} size={size} />,
         }}
       />
       <Tabs.Screen
