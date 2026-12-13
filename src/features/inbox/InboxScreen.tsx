@@ -117,8 +117,7 @@ export function InboxScreen() {
   }
 
   // No activity yet → keep the friendly empty state Inbox has always shown.
-  // Inline (not ComingSoonScreen) so it can host pull-to-refresh — the shared
-  // component is a static view and shouldn't own scroll/refresh behavior.
+  // Inline, not a shared component, so it can host pull-to-refresh.
   if (events.length === 0) {
     return (
       <SafeAreaView className="flex-1 bg-background" edges={['top']}>
