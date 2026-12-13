@@ -41,7 +41,11 @@ export function ProfileScreen() {
     .reduce((sum, item) => sum + item.rewardAmount, 0);
 
   if (isProfileLoading || isHistoryLoading) {
-    return <LoadingIndicator message="Loading your profile..." />;
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-background" edges={['top']}>
+        <LoadingIndicator message="Loading your profile..." />
+      </SafeAreaView>
+    );
   }
 
   // isHistoryError also routes here (not just !profile) — requested/helped/earned

@@ -92,7 +92,11 @@ export function MissionHistoryDetailScreen() {
   const { data: mission, isLoading, isError, refetch } = useMission(missionId);
 
   if (isLoading) {
-    return <LoadingIndicator message="Loading mission..." />;
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-background" edges={['top']}>
+        <LoadingIndicator message="Loading mission..." />
+      </SafeAreaView>
+    );
   }
 
   if (isError || !mission) {
