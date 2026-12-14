@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Toast } from '../../components/ui';
@@ -31,16 +31,20 @@ export function HomeScreen() {
   // Easter egg: tapping the logo 5x fast surfaces the real origin story.
   // Delayed, not instant — the toast acknowledges the find before the jump,
   // same reasoning as MissionCompleteScreen's own redirect-after-a-beat.
-  const [foundLogoSecret, setFoundLogoSecret] = useState(false);
+  // The timer is scheduled directly here (not via an effect keyed off a
+  // found-it boolean) so repeat finds in the same session still navigate —
+  // a boolean that's already true can't re-trigger an effect on a repeat tap.
+  const logoSecretTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (!foundLogoSecret) return;
-    const timer = setTimeout(() => router.push('/about'), 900);
-    return () => clearTimeout(timer);
-  }, [foundLogoSecret, router]);
+    return () => {
+      if (logoSecretTimerRef.current) clearTimeout(logoSecretTimerRef.current);
+    };
+  }, []);
 
   const handleLogoSecretFound = () => {
     setToastMessage('You found the secret! 🐱\n비밀을 찾으셨어요!');
-    setFoundLogoSecret(true);
+    if (logoSecretTimerRef.current) clearTimeout(logoSecretTimerRef.current);
+    logoSecretTimerRef.current = setTimeout(() => router.push('/about'), 900);
   };
 
   return (
