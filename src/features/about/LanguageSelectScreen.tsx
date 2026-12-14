@@ -35,6 +35,8 @@ export function LanguageSelectScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       <ScrollView
         contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'center',
           paddingHorizontal: 24,
           paddingTop: 48,
           paddingBottom: 32,

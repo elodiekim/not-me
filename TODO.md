@@ -416,6 +416,8 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - 검증: Playwright로 5연타 재현 → 토스트 노출 확인 → 0.9초 뒤 `/about`으로 이동 확인. 간격 2초씩 띄운 3번의 "느린 탭"은 트리거 안 되는 것도 별도로 확인(오탐 방지). `npx tsc --noEmit`/`npx eslint .` 통과
   - **버그 수정 (2026-12-15)**: 두 번째부터는 연타해도 토스트/이동이 전혀 안 뜨는 버그 발견 및 수정. 원인은 `foundLogoSecret` boolean state로 `useEffect`를 트리거하던 구조 — 한 번 `true`가 된 뒤에는 같은 값으로 다시 set해도 리액트가 동일 값이라 리렌더를 스킵해서 이펙트가 재실행되지 않았음(토스트 메시지도 동일 문자열이라 같은 이유로 안 뜸). `handleLogoSecretFound` 안에서 `setTimeout`을 ref에 담아 직접 스케줄링하는 방식으로 변경해 boolean 트랜지션에 의존하지 않도록 수정. Playwright로 같은 세션에서 2번, 3번 연속 재현 → 매번 정상적으로 `/about` 이동 확인, 느린 탭 오탐 방지도 재확인
 - [ ] **proud cat 무늬 수정** — `assets/characters/proud-cat.png`(온보딩 3번째 슬라이드에서 사용) 무늬 디자인 손보기
+- [x] **About 언어 선택 화면 세로 중앙 정렬** (디자인 검토 · 완료 · 2026-12-15) — `LanguageSelectScreen.tsx`에서 콘텐츠가 상단에 쏠리고 하단에 화면의 1/4 가까이 빈 공간이 남던 것을, `ScrollView`의 `contentContainerStyle`에 `flexGrow: 1` + `justifyContent: 'center'` 추가해서 해결. 콘텐츠가 뷰포트보다 짧으면 전체 블록이 중앙에 오고, 작은 기기나 큰 글씨 설정처럼 콘텐츠가 길어지는 경우엔 자연스럽게 일반 스크롤로 폴백(View로 바꾸는 대신 ScrollView를 유지한 이유)
+  - 검증: iPhone 16 Pro(393x852)와 SE(375x667) 두 뷰포트에서 스크린샷 비교, 작은 화면에서도 잘림 없이 스크롤 가능한 것 확인, 언어 버튼 탭 시 `/about/story`로 정상 이동하는 것도 재확인
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
 - [x] 실제 사진 자산 이전: `about-notme/upscale-cat.png`, `about-notme/Upscale-cockroach.png` → `notme-app/assets/about/real-cat.png`(1122x1402), `real-cockroach.png`(1086x1448)로 복사. **크롭 안 함** — 처음에 목업 구도에 맞춰 타이트하게 크롭했다가 "잘리고 확대되어 보인다"는 피드백으로 되돌림, 원본 사진 그대로 `resizeMode: 'contain'` + 고정 폭(240)으로 크기만 축소해서 표시. 원본 iPhone 사진은 `about-notme/`에 소스 보관용으로 그대로 둠
