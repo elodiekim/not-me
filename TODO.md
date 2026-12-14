@@ -414,6 +414,7 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
 - [x] **이스터에그: Home 로고 숨김 탭** (사용자 요청 · 완료 · 2026-12-15) — iOS 설정의 빌드 번호 연타 패턴처럼, Home 화면 로고를 1.5초 이내 간격으로 5번 연속 탭하면 "You found the secret! 🐱" 토스트가 뜨고 0.9초 뒤 About의 실제 창업 스토리 화면(`/about`)으로 이동. 탭 사이 간격이 1.5초 넘으면 카운트 리셋(느리게 여러 번 눌러도 우연히 안 터지게)
   - 로고를 `Pressable`로 감싸고 탭 카운트는 `HomeHeader.tsx` 내부 ref로 관리(탭마다 리렌더 불필요), 임계값 도달 시 `onLogoSecretFound` 콜백으로 부모에 알림. 토스트→네비게이션 지연은 `MissionCompleteScreen`의 기존 지연-리다이렉트 패턴과 동일하게 `useEffect` + `clearTimeout` 클린업으로 구현
   - 검증: Playwright로 5연타 재현 → 토스트 노출 확인 → 0.9초 뒤 `/about`으로 이동 확인. 간격 2초씩 띄운 3번의 "느린 탭"은 트리거 안 되는 것도 별도로 확인(오탐 방지). `npx tsc --noEmit`/`npx eslint .` 통과
+  - **버그 수정 (2026-12-15)**: 두 번째부터는 연타해도 토스트/이동이 전혀 안 뜨는 버그 발견 및 수정. 원인은 `foundLogoSecret` boolean state로 `useEffect`를 트리거하던 구조 — 한 번 `true`가 된 뒤에는 같은 값으로 다시 set해도 리액트가 동일 값이라 리렌더를 스킵해서 이펙트가 재실행되지 않았음(토스트 메시지도 동일 문자열이라 같은 이유로 안 뜸). `handleLogoSecretFound` 안에서 `setTimeout`을 ref에 담아 직접 스케줄링하는 방식으로 변경해 boolean 트랜지션에 의존하지 않도록 수정. Playwright로 같은 세션에서 2번, 3번 연속 재현 → 매번 정상적으로 `/about` 이동 확인, 느린 탭 오탐 방지도 재확인
 - [ ] **proud cat 무늬 수정** — `assets/characters/proud-cat.png`(온보딩 3번째 슬라이드에서 사용) 무늬 디자인 손보기
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
