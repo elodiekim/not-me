@@ -28,6 +28,21 @@ export function HomeScreen() {
 
   const handleToastDismiss = useCallback(() => setToastMessage(null), []);
 
+  // Easter egg: tapping the logo 5x fast surfaces the real origin story.
+  // Delayed, not instant — the toast acknowledges the find before the jump,
+  // same reasoning as MissionCompleteScreen's own redirect-after-a-beat.
+  const [foundLogoSecret, setFoundLogoSecret] = useState(false);
+  useEffect(() => {
+    if (!foundLogoSecret) return;
+    const timer = setTimeout(() => router.push('/about'), 900);
+    return () => clearTimeout(timer);
+  }, [foundLogoSecret, router]);
+
+  const handleLogoSecretFound = () => {
+    setToastMessage('You found the secret! 🐱\n비밀을 찾으셨어요!');
+    setFoundLogoSecret(true);
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       {/* Header-to-Hero keeps the original 32px gap (gap-8); only Hero-to-
@@ -36,7 +51,11 @@ export function HomeScreen() {
           button spacing). */}
       <ScrollView contentContainerStyle={{ padding: 24, gap: 36 }}>
         <View className="gap-8">
-          <HomeHeader onBellPress={() => router.push('/inbox')} hasUnread={hasUnread} />
+          <HomeHeader
+            onBellPress={() => router.push('/inbox')}
+            hasUnread={hasUnread}
+            onLogoSecretFound={handleLogoSecretFound}
+          />
           <HeroSection />
         </View>
         <BecomeHeroSection onPress={() => router.push('/hero')} />

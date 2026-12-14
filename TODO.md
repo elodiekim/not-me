@@ -411,6 +411,9 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - 검증: Playwright로 Supabase REST 호출(`profiles`/`missions`)에 인위적 지연을 걸어 로딩 상태를 강제로 오래 유지시킨 뒤 스크린샷 — 수정 전(상단에 붕 뜸, 회색 배경) / 수정 후(화면 중앙, 흰 배경) 비교 확인. `npx tsc --noEmit`/`npx eslint .` 통과
 - [x] **이스터에그: Searching 화면 문구 랜덤 로테이션** (사용자 요청 · 완료 · 2026-12-14) — 고정된 "Searching...·찾는 중..." 문구 대신, 바퀴벌레/히어로 테마의 장난스러운 문구 8개를 3초마다 순환 표시(세션마다 셔플된 순서). 실제 경과 시간(`N min`/`N분`)은 그대로 각 문구 뒤에 붙여서 정보성은 유지
   - 검증: 실제로 새 요청을 만들어 Searching 화면에서 ~9초간 스크린샷 4장 연속 캡처 — 문구가 3초 간격으로 겹침 없이 순환하는 것 확인. `npx tsc --noEmit`/`npx eslint .` 통과
+- [x] **이스터에그: Home 로고 숨김 탭** (사용자 요청 · 완료 · 2026-12-15) — iOS 설정의 빌드 번호 연타 패턴처럼, Home 화면 로고를 1.5초 이내 간격으로 5번 연속 탭하면 "You found the secret! 🐱" 토스트가 뜨고 0.9초 뒤 About의 실제 창업 스토리 화면(`/about`)으로 이동. 탭 사이 간격이 1.5초 넘으면 카운트 리셋(느리게 여러 번 눌러도 우연히 안 터지게)
+  - 로고를 `Pressable`로 감싸고 탭 카운트는 `HomeHeader.tsx` 내부 ref로 관리(탭마다 리렌더 불필요), 임계값 도달 시 `onLogoSecretFound` 콜백으로 부모에 알림. 토스트→네비게이션 지연은 `MissionCompleteScreen`의 기존 지연-리다이렉트 패턴과 동일하게 `useEffect` + `clearTimeout` 클린업으로 구현
+  - 검증: Playwright로 5연타 재현 → 토스트 노출 확인 → 0.9초 뒤 `/about`으로 이동 확인. 간격 2초씩 띄운 3번의 "느린 탭"은 트리거 안 되는 것도 별도로 확인(오탐 방지). `npx tsc --noEmit`/`npx eslint .` 통과
 - [ ] **proud cat 무늬 수정** — `assets/characters/proud-cat.png`(온보딩 3번째 슬라이드에서 사용) 무늬 디자인 손보기
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
