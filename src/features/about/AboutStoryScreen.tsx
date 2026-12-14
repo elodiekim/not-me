@@ -13,12 +13,26 @@ import { parseLang, type AboutLang } from './lang';
 // snapping back to a cartoon mascot at the emotional peak. Photos are modest
 // and never cropped (fixed width/height, resizeMode="contain"). No
 // animations (DESIGN.md excludes them here).
+//
+// One deliberate exception to "no illustration": thinking-cat.png sits right
+// under the pull-quote, because that's the one spot where a cartoon doesn't
+// compete with the photos — it's a direct, literal echo of "that day I had
+// one thought" rather than a decorative mascot. Tried at the top of the page
+// first (above the title, and beside it); both read as a cartoon sticker with
+// no connection to anything nearby, since nothing there is specifically
+// "about" thinking/pondering the way the pull-quote is.
 const PHOTO_WIDTH = 190;
 // Heights computed from each photo's real pixel ratio at PHOTO_WIDTH — fixed
 // numbers instead of aspectRatio (see Photo component).
 const COCKROACH_HEIGHT = Math.round((PHOTO_WIDTH * 1448) / 1086); // 253
 const CAT_HEIGHT = Math.round((PHOTO_WIDTH * 1402) / 1122); // 237
 const CAT_BOX_HEIGHT = Math.round((PHOTO_WIDTH * 1440) / 1080); // 253
+
+// Fixed width/height from the asset's real pixel ratio, not a square bounding
+// box — thinking-cat.png is slightly wider than tall (question mark sits to
+// the right of its head), so a square box would letterbox it.
+const THINKING_CAT_WIDTH = 80;
+const THINKING_CAT_HEIGHT = Math.round((THINKING_CAT_WIDTH * 1230) / 1278); // 77
 
 const COPY: Record<
   AboutLang,
@@ -71,7 +85,8 @@ const COPY: Record<
     cockroachCaption: '실제 그 바퀴벌레입니다.',
     p2: [
       '그런데 아래를 보니 우리 집 고양이는 계속 잡고 싶다고 야옹거리고 있었습니다.',
-      '저는 무서웠고, 고양이는 준비되어 있었습니다.',
+      '저는 무서웠습니다.',
+      '고양이는 준비되어 있었습니다.',
     ],
     catCaption: '계속 잡고 싶어했던 우리 집 고양이.',
     aside: '💭 "제발... 도망가지 마..."',
@@ -104,7 +119,12 @@ function Photo({ source, height, caption }: { source: number; height: number; ca
         style={{ width: PHOTO_WIDTH, height, borderRadius: 16 }}
         resizeMode="contain"
       />
-      <Text className="font-sans text-xs italic text-text-secondary">{caption}</Text>
+      <Text
+        className="font-sans text-xs italic text-text-secondary"
+        style={{ marginLeft: 6 }}
+      >
+        {caption}
+      </Text>
     </View>
   );
 }
@@ -128,12 +148,7 @@ export function AboutStoryScreen() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 28, paddingBottom: 32, gap: 12 }}>
-        <View className="items-start gap-3 pb-6">
-          <Image
-            source={require('../../../assets/characters/proud-cat.png')}
-            style={{ width: 72, height: 72 }}
-            resizeMode="contain"
-          />
+        <View className="gap-3 pb-6">
           <Text className="text-3xl font-sans-bold text-text-primary">{copy.title}</Text>
         </View>
 
@@ -188,8 +203,13 @@ export function AboutStoryScreen() {
         >
           {copy.pullQuote}
         </Text>
+        <Image
+          source={require('../../../assets/characters/thinking-cat.png')}
+          style={{ width: THINKING_CAT_WIDTH, height: THINKING_CAT_HEIGHT, marginTop: 10 }}
+          resizeMode="contain"
+        />
 
-        <View className="bg-primary" style={{ width: 32, height: 3, borderRadius: 2, marginTop: 20, marginBottom: 4 }} />
+        <View className="bg-primary" style={{ width: 32, height: 3, borderRadius: 2, marginTop: 36, marginBottom: 12 }} />
 
         <Text className="font-sans text-base text-text-primary" style={{ lineHeight: 26 }}>
           {copy.bornBefore}
