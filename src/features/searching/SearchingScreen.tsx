@@ -9,6 +9,38 @@ import { useMission } from '../../hooks/useMission';
 import { useUpdateMissionStatus } from '../../hooks/useUpdateMissionStatus';
 import { elapsedMinutes, millisUntilStale } from '../../utils/missionExpiry';
 
+interface SearchMessage {
+  en: string;
+  ko: string;
+}
+
+// Easter egg — a plain "Searching..." never changes, so a long wait just sits
+// there. Cycling through these instead gives the wait some personality
+// without claiming anything false (still real elapsed time appended below).
+const FUN_SEARCH_MESSAGES: SearchMessage[] = [
+  { en: 'Bribing a hero with snacks...', ko: '히어로를 간식으로 매수하는 중...' },
+  { en: "Convincing someone it's not that scary...", ko: '안 무섭다고 설득하는 중...' },
+  { en: 'Scanning the neighborhood for brave souls...', ko: '용감한 사람을 찾는 중...' },
+  { en: 'Looking for someone less scared than you...', ko: '당신보다 덜 무서워하는 사람을 찾는 중...' },
+  { en: 'Deploying the hero signal...', ko: '히어로 신호를 보내는 중...' },
+  { en: "Checking who's brave enough right now...", ko: '지금 용감한 사람이 있는지 확인하는 중...' },
+  { en: 'Asking around the neighborhood...', ko: '동네에 수소문하는 중...' },
+  { en: 'Recruiting someone with nerves of steel...', ko: '강철 멘탈의 소유자를 섭외하는 중...' },
+];
+
+const MESSAGE_INTERVAL_MS = 3000;
+
+// Fisher-Yates — shuffled once per mount so every search cycles through all
+// the messages in a fresh order instead of always starting the same way.
+function shuffle<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export function SearchingScreen() {
   const router = useRouter();
   const { missionId, amount } = useLocalSearchParams<{ missionId?: string; amount?: string }>();
@@ -19,6 +51,15 @@ export function SearchingScreen() {
   const createRequest = useCreateRequest();
   const [expired, setExpired] = useState(false);
   const [showCancelFailedToast, setShowCancelFailedToast] = useState(false);
+
+  const [messageOrder] = useState(() => shuffle(FUN_SEARCH_MESSAGES));
+  const [messageIndex, setMessageIndex] = useState(0);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setMessageIndex((i) => (i + 1) % messageOrder.length);
+    }, MESSAGE_INTERVAL_MS);
+    return () => clearInterval(interval);
+  }, [messageOrder.length]);
 
   useEffect(() => {
     // 'cancelled' is excluded so the polling doesn't redirect to mission-status
@@ -150,9 +191,11 @@ export function SearchingScreen() {
         />
         <LoadingIndicator message="Looking for a hero..." />
         <Text className="font-sans text-center text-sm text-text-secondary">
-          {minutesSearching >= 1
-            ? `Searching · ${minutesSearching} min\n찾는 중 · ${minutesSearching}분`
-            : 'Searching...\n찾는 중...'}
+          {messageOrder[messageIndex].en}
+          {minutesSearching >= 1 ? ` · ${minutesSearching} min` : ''}
+          {'\n'}
+          {messageOrder[messageIndex].ko}
+          {minutesSearching >= 1 ? ` · ${minutesSearching}분` : ''}
         </Text>
       </View>
       <View className="px-6 pb-6">
