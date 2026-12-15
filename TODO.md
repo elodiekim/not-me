@@ -422,9 +422,11 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - **thinking-cat 아이콘 도입**: 신규 에셋(물음표와 함께 고민하는 고양이, 영문 kebab-case로 `thinking-cat.png` 리네임)을 풀쿼트("That day, I had one thought: ...") 바로 아래 왼쪽 정렬로 배치(80px, 실제 픽셀 비율 1278x1230 기준 고정 width/height). 제목 위(단독/타이틀 옆 가로 배치)와 헤더 바 구석 등 여러 자리를 미리보기로 비교해봤는데, 전부 "맥락 없는 카툰 스티커"처럼 붕 떠 보였고, 풀쿼트 자리만 "궁금증→깨달음"이라는 이 그림의 의미와 1:1로 맞아떨어져서 그 자리로 확정. proud-cat.png(팔짱 무늬 꼬임 이슈 있음, 온보딩 3번째 슬라이드에서는 그대로 사용)는 상단 인트로 자리에서 완전히 뺌 — 타이틀만 단독으로 둬서 본문 문단들과 왼쪽 라인이 맞게 됨
   - **섹션 구분용 노란 바는 유지**: 풀쿼트+아이콘 블록과 "That's how NotMe was born" 블록 사이의 작은 포인트 바(`bg-primary`, 32x3px, `marginTop: 36`/`marginBottom: 12`)는 한 번 빼고(여백만으로 구분) 점 3개·가운데 정렬도 미리보기했지만, 비교해보니 바가 있는 쪽이 "장면이 넘어간다"는 의도가 더 분명해서 원래대로 유지
   - **사진 캡션 들여쓰기**: `Photo` 컴포넌트의 캡션 텍스트에 `marginLeft: 6`(반 글자 폭) 추가 — 사진 3장(바퀴벌레/고양이/박스) 전부에 공통 적용
-  - **한글 p2 문단을 영어처럼 짧게 분리**: "저는 무서웠고, 고양이는 준비되어 있었습니다." 한 문장을 "저는 무서웠습니다." / "고양이는 준비되어 있었습니다."로 분리해서 EN("I was terrified." / "My cat was ready.")과 같은 리듬으로 맞춤
+  - **한글 p2 문단 분리는 다시 원복**: "저는 무서웠고, 고양이는 준비되어 있었습니다." 한 문장을 EN 리듬에 맞춰 두 문장으로 잠깐 쪼갰었지만("저는 무서웠습니다." / "고양이는 준비되어 있었습니다."), 이후 요청으로 원래 한 문장 버전으로 되돌림
+  - **한글 폰트 실험(고운바탕) 후 원복**: About Story 화면 한글 본문에 Google Fonts의 고운바탕(`@expo-google-fonts/gowun-batang`, OFL 라이선스)을 설치해서 실제 화면에 반영·비교해봤지만(영문은 Poppins 그대로 유지하며 `lang === 'kr'`일 때만 적용), 최종적으로는 반려되어 Poppins(사진 캡션과 동일)로 원복. 패키지도 깔끔히 제거(설치 전 상태로 원복, `package.json`/`package-lock.json` 변경 없음). 눈누(noonnu.cc)는 접속 불가해서 Google Fonts 카탈로그 기준으로 나눔명조/고운바탕/고운돋움/나눔손글씨펜/개구/푸어스토리 6종을 HTML 목업으로 비교한 뒤 고운바탕을 선택했었음
   - **본문 폰트는 Poppins 유지(최종)**: "개인 에세이" 톤을 살리려고 시스템 폰트 Georgia, 이어서 구글 폰트 Lora(`@expo-google-fonts/lora` 설치 + `app/_layout.tsx`에 로드)까지 실제 화면에 반영해서 비교해봤지만, 최종적으로는 사진 캡션과 같은 Poppins로 되돌림 — DESIGN.md의 "새 타이포그래피 토큰 금지" 규칙을 지키는 쪽으로 결론. 끝에 안 쓰게 된 `@expo-google-fonts/lora` 패키지와 `useFonts` 등록은 깔끔히 제거(설치 전 상태로 원복, `package.json`/`package-lock.json` 변경 없음)
-  - 검증: EN/KR 스토리 화면 스크린샷으로 각 변경사항 확인(Georgia/Lora 버전도 실기기 미리보기로 비교). `npx tsc --noEmit`/`npx eslint .` 통과
+  - **배경색은 흰색 유지**: 두 화면(언어 선택/스토리)의 사진들(나무 바닥, 크림 벽지, 갈색 박스)이 따뜻한 톤이라 배경을 크림색(#FAF3E6, 새 컬러 토큰)으로 바꿔서 미리보기까지 해봤지만 반려 — 기존 `bg-background`(흰색) 그대로 유지
+  - 검증: EN/KR 스토리 화면 스크린샷으로 각 변경사항 확인(Georgia/Lora/고운바탕/크림 배경 버전도 전부 실기기 미리보기로 비교). `npx tsc --noEmit`/`npx eslint .` 통과
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
 - [x] 실제 사진 자산 이전: `about-notme/upscale-cat.png`, `about-notme/Upscale-cockroach.png` → `notme-app/assets/about/real-cat.png`(1122x1402), `real-cockroach.png`(1086x1448)로 복사. **크롭 안 함** — 처음에 목업 구도에 맞춰 타이트하게 크롭했다가 "잘리고 확대되어 보인다"는 피드백으로 되돌림, 원본 사진 그대로 `resizeMode: 'contain'` + 고정 폭(240)으로 크기만 축소해서 표시. 원본 iPhone 사진은 `about-notme/`에 소스 보관용으로 그대로 둠

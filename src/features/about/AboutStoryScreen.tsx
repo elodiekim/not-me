@@ -85,8 +85,7 @@ const COPY: Record<
     cockroachCaption: '실제 그 바퀴벌레입니다.',
     p2: [
       '그런데 아래를 보니 우리 집 고양이는 계속 잡고 싶다고 야옹거리고 있었습니다.',
-      '저는 무서웠습니다.',
-      '고양이는 준비되어 있었습니다.',
+      '저는 무서웠고, 고양이는 준비되어 있었습니다.',
     ],
     catCaption: '계속 잡고 싶어했던 우리 집 고양이.',
     aside: '💭 "제발... 도망가지 마..."',
@@ -211,13 +210,19 @@ export function AboutStoryScreen() {
 
         <View className="bg-primary" style={{ width: 32, height: 3, borderRadius: 2, marginTop: 36, marginBottom: 12 }} />
 
-        <Text className="font-sans text-base text-text-primary" style={{ lineHeight: 26 }}>
+        <Text
+          className="font-sans text-base text-text-primary"
+          style={{ lineHeight: 26 }}
+        >
           {copy.bornBefore}
           <Wordmark size={16} />
           {copy.bornAfter}
         </Text>
 
-        <Text className="font-sans text-base text-text-primary" style={{ lineHeight: 26 }}>
+        <Text
+          className="font-sans text-base text-text-primary"
+          style={{ lineHeight: 26 }}
+        >
           {copy.bornDetail}
         </Text>
 
