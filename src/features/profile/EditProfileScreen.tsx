@@ -121,25 +121,24 @@ function EditProfileForm({ profile }: { profile: Profile }) {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <View className="flex-row items-center px-6 py-4">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          onPress={() => router.back()}
-        >
-          <Feather name="arrow-left" size={24} color="#111111" />
-        </Pressable>
+      <View className="px-6 py-4">
+        <View className="flex-row items-center">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={() => router.back()}
+          >
+            <Feather name="arrow-left" size={24} color="#111111" />
+          </Pressable>
+          <Text className="ml-4 text-lg font-sans-semibold text-text-primary">Edit Profile</Text>
+        </View>
+        <Text className="ml-10 font-sans text-sm text-text-secondary">프로필 수정</Text>
       </View>
 
       <ScrollView
         contentContainerStyle={{ padding: 24, gap: 32 }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="items-center gap-2">
-          <Text className="text-2xl font-sans-bold text-text-primary">Edit Profile</Text>
-          <Text className="text-sm text-text-secondary">프로필 수정</Text>
-        </View>
-
         <View className="items-center">
           <Pressable
             accessibilityRole="button"
