@@ -42,6 +42,10 @@ function InboxHeader() {
 
 function ActivityRow({ event }: { event: ActivityEvent }) {
   const isAction = event.kind === 'action';
+  // message is "English line\nKorean line" (see deriveActivityEvents) — split
+  // here so each gets the app's usual primary/secondary weight instead of
+  // both lines reading as equally important body text.
+  const [messageEn, messageKo] = event.message.split('\n');
 
   return (
     <View
@@ -52,8 +56,11 @@ function ActivityRow({ event }: { event: ActivityEvent }) {
         <Text
           className={`text-sm text-text-primary ${isAction ? 'font-sans-semibold' : 'font-sans'}`}
         >
-          {event.message}
+          {messageEn}
         </Text>
+        {messageKo && (
+          <Text className="font-sans text-xs text-text-secondary">{messageKo}</Text>
+        )}
         {event.kind === 'review' && <StarRatingDisplay rating={event.reviewRating ?? 0} />}
         <Text className="font-sans text-xs text-text-disabled">
           {formatRelativeTime(event.timestamp)}

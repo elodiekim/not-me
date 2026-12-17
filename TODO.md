@@ -427,6 +427,8 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - **본문 폰트는 Poppins 유지(최종)**: "개인 에세이" 톤을 살리려고 시스템 폰트 Georgia, 이어서 구글 폰트 Lora(`@expo-google-fonts/lora` 설치 + `app/_layout.tsx`에 로드)까지 실제 화면에 반영해서 비교해봤지만, 최종적으로는 사진 캡션과 같은 Poppins로 되돌림 — DESIGN.md의 "새 타이포그래피 토큰 금지" 규칙을 지키는 쪽으로 결론. 끝에 안 쓰게 된 `@expo-google-fonts/lora` 패키지와 `useFonts` 등록은 깔끔히 제거(설치 전 상태로 원복, `package.json`/`package-lock.json` 변경 없음)
   - **배경색은 흰색 유지**: 두 화면(언어 선택/스토리)의 사진들(나무 바닥, 크림 벽지, 갈색 박스)이 따뜻한 톤이라 배경을 크림색(#FAF3E6, 새 컬러 토큰)으로 바꿔서 미리보기까지 해봤지만 반려 — 기존 `bg-background`(흰색) 그대로 유지
   - 검증: EN/KR 스토리 화면 스크린샷으로 각 변경사항 확인(Georgia/Lora/고운바탕/크림 배경 버전도 전부 실기기 미리보기로 비교). `npx tsc --noEmit`/`npx eslint .` 통과
+- [x] **Inbox 활동 메시지 EN/KR 위계 수정** (디자인 검토 · 완료 · 2026-12-18) — `InboxScreen.tsx`의 `ActivityRow`가 `deriveActivityEvents.ts`에서 만든 `"영문\n한글"` 메시지를 하나의 `Text`에 똑같은 크기/색(text-sm, 전부 검정)으로 렌더링하고 있어서, Settings/Home 등 다른 화면들의 "영문 크고 진하게 + 한글 작고 회색" 위계와 달랐던 것을 수정. 데이터 구조(`message` 필드, derive 로직, 테스트)는 그대로 두고 화면에서만 `\n` 기준으로 줄을 나눠서 2번째 줄(한글)을 `text-xs text-text-secondary`로 렌더링 — 영문/한글을 별도 필드로 쪼개는 것보다 훨씬 작은 변경
+  - 검증: 실제 Inbox 화면(여러 활동 유형: 상태/리뷰) 스크린샷으로 위계 확인. `deriveActivityEvents.test.ts` 15개 전부 통과(메시지 문자열 자체는 안 바꿨으므로). `npx tsc --noEmit`/`npx eslint .` 통과
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
 - [x] 실제 사진 자산 이전: `about-notme/upscale-cat.png`, `about-notme/Upscale-cockroach.png` → `notme-app/assets/about/real-cat.png`(1122x1402), `real-cockroach.png`(1086x1448)로 복사. **크롭 안 함** — 처음에 목업 구도에 맞춰 타이트하게 크롭했다가 "잘리고 확대되어 보인다"는 피드백으로 되돌림, 원본 사진 그대로 `resizeMode: 'contain'` + 고정 폭(240)으로 크기만 축소해서 표시. 원본 iPhone 사진은 `about-notme/`에 소스 보관용으로 그대로 둠
