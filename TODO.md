@@ -435,6 +435,9 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - 검증: iOS 시뮬레이터(iPhone 16 Pro, Expo Go)에서 실제 화면 확인. `npx tsc --noEmit`/`npx eslint .` 통과. 기존에 이미 저장된 주소(과거 데이터)는 소급 수정 안 됨 — 새로 생성되는 요청부터 적용
 - [x] **Edit Profile 헤더를 Earnings/Settings 스타일로 통일** (디자인 검토 · 완료 · 2026-12-18, iOS 시뮬레이터 확인) — `EditProfileScreen.tsx`가 뒤로가기 화살표만 혼자 있는 줄 + 스크롤 내려야 나오는 별도의 가운데 정렬 큰 타이틀("Edit Profile" `text-2xl`)을 쓰고 있어서, Profile에서 들어가는 다른 하위 화면들(Earnings, Settings — 전부 "← 타이틀"이 같은 줄에 인라인으로 붙고 그 아래 한글 서브타이틀이 왼쪽 정렬로 화면 맨 위 고정)과 패턴이 달랐음. Earnings의 `header` 구조(`ml-4 text-lg font-sans-semibold` 타이틀 + `ml-10` 한글 서브타이틀)와 동일하게 맞춤
   - 검증: iOS 시뮬레이터에서 재진입 후 헤더가 Earnings와 동일하게 보이는 것 확인. `npx tsc --noEmit`/`npx eslint .` 통과
+- [x] **Help 화면 마지막 FAQ 텍스트가 홈 인디케이터에 가려짐** (디자인 검토 · 실제 버그 · 완료 · 2026-12-18) — `HelpScreen.tsx`가 다른 화면들과 동일하게 `edges={['top']}`만 쓰고 있었는데, FAQ 콘텐츠가 길어서 화면 진입 직후(스크롤 전) 상태에서 "Can I cancel a request..." 답변의 마지막 줄이 iOS 홈 인디케이터(화면 맨 아래 스와이프 바, 앱 콘텐츠와 무관하게 항상 그 자리에 떠 있음) 영역과 겹쳐서 텍스트가 가려졌음. 처음엔 스크린샷에서 다른 종류의 글리치로 착각했다가(바로 위 Earnings 건과 혼동) 픽셀 단위로 직접 크롭해서 재확인 후 실제 버그로 확정. `edges={['top', 'bottom']}`로 변경해 SafeAreaView가 하단 세이프에어리어만큼 자체적으로 여백을 확보하도록 수정 — `LanguageSelectScreen.tsx`에 이미 있는 동일 패턴 재사용
+  - 다른 화면들(Earnings 등)도 전부 `edges={['top']}`만 쓰고 있어서 잠재적으로 같은 리스크가 있지만, 실제로 콘텐츠가 그 지점까지 닿는 화면은 Help뿐이었음(Earnings는 마지막 카드 아래 여백이 충분해서 안 겹침) — 다른 화면은 이번 건에서는 안 건드림
+  - 검증: iOS 시뮬레이터에서 재진입 후 픽셀 크롭으로 홈 인디케이터 아래 겹치는 텍스트 없이 깨끗한 여백만 있는 것 확인. `npx tsc --noEmit`/`npx eslint .` 통과
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
 - [x] 실제 사진 자산 이전: `about-notme/upscale-cat.png`, `about-notme/Upscale-cockroach.png` → `notme-app/assets/about/real-cat.png`(1122x1402), `real-cockroach.png`(1086x1448)로 복사. **크롭 안 함** — 처음에 목업 구도에 맞춰 타이트하게 크롭했다가 "잘리고 확대되어 보인다"는 피드백으로 되돌림, 원본 사진 그대로 `resizeMode: 'contain'` + 고정 폭(240)으로 크기만 축소해서 표시. 원본 iPhone 사진은 `about-notme/`에 소스 보관용으로 그대로 둠
