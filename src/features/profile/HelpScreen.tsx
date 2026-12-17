@@ -67,7 +67,7 @@ export function HelpScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       <View className="px-6 py-4">
         <View className="flex-row items-center">
           <Pressable
