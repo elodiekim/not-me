@@ -8,8 +8,17 @@ import { Button, DismissKeyboardView, Input, LoadingIndicator } from '../../comp
 import { goToActiveMission, useActiveMission } from '../../hooks/useActiveMission';
 import { useCreateRequest } from '../../hooks/useCreateRequest';
 
+// Korean reverse-geocoding results often repeat the same place name across
+// multiple fields (e.g. a dong name in both `street` and `district`) — dedupe
+// before joining so the address doesn't read like "중곡동, 중곡동, 서울특별시, 서울특별시".
 function formatAddress(parts: (string | null | undefined)[]): string {
-  return parts.filter(Boolean).join(', ');
+  const seen = new Set<string>();
+  const deduped = parts.filter((part): part is string => {
+    if (!part || seen.has(part)) return false;
+    seen.add(part);
+    return true;
+  });
+  return deduped.join(', ');
 }
 
 export function ConfirmLocationScreen() {
