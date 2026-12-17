@@ -150,8 +150,8 @@ export function MissionsTabScreen() {
                 No active mission
               </Text>
               <Text className="font-sans text-center text-xs text-text-secondary">
-                진행 중인 미션이 없어요.{'\n'}Request help or accept a nearby mission to get
-                started.
+                Request help or accept a nearby mission to get started.{'\n'}진행 중인 미션이
+                없어요. 도움을 요청하거나 근처 미션을 수락해서 시작해보세요.
               </Text>
               <Button
                 label="Request Help"
