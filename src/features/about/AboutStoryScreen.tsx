@@ -135,7 +135,7 @@ export function AboutStoryScreen() {
   const copy = COPY[lang];
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       <View className="flex-row items-center px-6 py-4">
         <Pressable
           accessibilityRole="button"
