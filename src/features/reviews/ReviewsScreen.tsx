@@ -86,7 +86,7 @@ export function ReviewsScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         {header}
         <LoadingIndicator message="Loading reviews..." />
       </SafeAreaView>
@@ -95,7 +95,7 @@ export function ReviewsScreen() {
 
   if (isError) {
     return (
-      <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         {header}
         <View className="flex-1 items-center justify-center gap-4 px-6">
           <Text className="text-center text-sm text-text-secondary">
@@ -120,7 +120,7 @@ export function ReviewsScreen() {
   // Hero view: a single received-reviews list (read-only trust page).
   if (isHeroView) {
     return (
-      <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         {header}
         {receivedList.length === 0 ? (
           <View className="flex-1 justify-center px-6">
@@ -140,7 +140,7 @@ export function ReviewsScreen() {
   // Own view: received + written sections. Totally empty → one centered empty state.
   if (receivedList.length === 0 && writtenList.length === 0) {
     return (
-      <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         {header}
         <View className="flex-1 justify-center px-6">
           <EmptyReviews />
@@ -150,7 +150,7 @@ export function ReviewsScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       {header}
       <ScrollView contentContainerStyle={{ padding: 24, gap: 32 }}>
         <View className="gap-3">
