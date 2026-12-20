@@ -16,7 +16,7 @@ export function AccountDeletedScreen() {
           Your account has been deleted
         </Text>
         <Text className="text-center font-sans text-sm text-text-secondary">
-          계정이 삭제됐어요.{'\n'}This account can no longer be signed into.
+          This account can no longer be signed into.{'\n'}계정이 삭제됐어요.
         </Text>
       </View>
       <View className="px-6 pb-6">
