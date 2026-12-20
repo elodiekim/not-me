@@ -58,7 +58,7 @@ export function EarningsScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         {header}
         <LoadingIndicator message="Loading earnings..." />
       </SafeAreaView>
@@ -67,7 +67,7 @@ export function EarningsScreen() {
 
   if (isError) {
     return (
-      <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         {header}
         <View className="flex-1 items-center justify-center gap-4 px-6">
           <Text className="text-center text-sm text-text-secondary">
@@ -86,7 +86,7 @@ export function EarningsScreen() {
   const total = earnings.reduce((sum, item) => sum + item.rewardAmount, 0);
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       {header}
       <ScrollView contentContainerStyle={{ padding: 24, gap: 24 }}>
         <Card>

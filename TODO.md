@@ -445,6 +445,9 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
   - **Confirm Location, Settings, Nearby Missions(빈 상태), Mission 탭**: 문제없음 — Mission/Profile/Home/Inbox 탭 화면들은 애초에 탭 네비게이터가 하단 세이프에어리어를 탭바 몫으로 이미 확보해주고 있어서 이 버그 자체가 구조적으로 발생 안 함. Confirm Location/Settings는 콘텐츠 길이가 짧거나 버튼 자체에 충분한 여백이 있어서 안 겹침
   - Mission History Detail은 missionId 파라미터가 필요해 이번엔 스킵(미검증) — 나머지 안 본 화면들(Auth 계열, 축하 화면 등)은 콘텐츠가 짧아 우선순위 낮다고 판단해 보류
   - 검증: iOS 시뮬레이터에서 각 화면 스크린샷 + 필요한 곳은 픽셀 크롭으로 확인. `npx tsc --noEmit` 통과
+- [x] **Mission History Detail은 코드 분석만으로 위험 낮음 판단, 미수정** (디자인 검토 · 2026-12-20) — `MissionHistoryDetailScreen.tsx`도 `edges={['top']}`만 쓰지만, Help/Reviews/About Story와 달리 본문이 `ScrollView`가 아니라 고정된 `View`(아이콘+타이틀+뱃지, 주소/리워드, 최대 2개짜리 타임라인)라 콘텐츠 양이 늘어나지 않음. 하단 버튼도 이미 안전 확인된 Confirm Location의 `px-6 pb-6` 버튼과 동일 패턴. 특정 `missionId`가 있어야 열리는 화면인데 이 환경엔 터치 입력 도구가 없어 시뮬레이터에서 직접 열어 실측은 못 함 — 코드 구조 근거로 "낮은 위험, 수정 보류"로 결론
+- [x] **Earnings 화면도 같은 홈 인디케이터 겹침 버그 가능성 있어 선제 수정** (디자인 검토 · 2026-12-20) — Help/Reviews에서 고친 것과 정확히 같은 구조(`edges={['top']}` + 개수만큼 늘어나는 리스트를 담은 `ScrollView`)라는 걸 재검토 중 발견 — 이전 Help 건(438번 항목)에서 "Earnings는 안 겹친다"고 판단했던 건 당시 계정의 수익 내역이 적어서 우연히 안 닿았던 것뿐, 구조적으로는 동일한 리스크가 있었음. 받은 리워드가 많은 계정에서는 Help/Reviews처럼 마지막 항목이 가려질 수 있다고 보고 `edges={['top', 'bottom']}`로 선제 수정(3개 분기: 로딩/에러/본문)
+  - 검증: 라이브 픽셀 검증은 못 함(해당 계정에 수익 내역이 많지 않아 시뮬레이터로 재현 자체가 안 됨) — 코드 구조 근거의 선제 수정. `npx tsc --noEmit` 통과
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
 - [x] 실제 사진 자산 이전: `about-notme/upscale-cat.png`, `about-notme/Upscale-cockroach.png` → `notme-app/assets/about/real-cat.png`(1122x1402), `real-cockroach.png`(1086x1448)로 복사. **크롭 안 함** — 처음에 목업 구도에 맞춰 타이트하게 크롭했다가 "잘리고 확대되어 보인다"는 피드백으로 되돌림, 원본 사진 그대로 `resizeMode: 'contain'` + 고정 폭(240)으로 크기만 축소해서 표시. 원본 iPhone 사진은 `about-notme/`에 소스 보관용으로 그대로 둠
