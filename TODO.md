@@ -451,9 +451,6 @@ DESIGN.md 화면 순서엔 Splash → Onboarding → Home 이 있으나 현재 �
 - [x] **Auth 화면들 디자인 검토 — AccountDeleted 영/한 순서 역전 버그 발견 및 수정** (디자인 검토 · 2026-12-20) — AuthScreen/ForgotPasswordScreen/ResetPasswordScreen/AccountDeletedScreen 4개 다 확인. AuthScreen의 "Welcome back"/"계정을 만들어주세요" 서브타이틀이 한글만 있는 건 처음엔 버그로 의심했으나, ForgotPassword/ResetPassword도 "타이틀(영어) + 서브타이틀(한글 번역 한 줄)" 구조로 동일해서 기존 컨벤션이었음을 시뮬레이터 스크린샷으로 확인 후 정정 — 수정 안 함. 반면 `AccountDeletedScreen.tsx`는 본문이 "계정이 삭제됐어요.\nThis account can no longer be signed into."로 한글이 먼저, 영어가 나중에 오고 있었는데, 앱 전체의 "영어\n한글" 2줄 병기 패턴과 반대 순서였음 — 영어를 먼저 오도록 순서 교체
   - 세션 인증 토큰을 껐다 켜서(AsyncStorage의 Supabase 세션 키를 임시로 지웠다가 복원) 시뮬레이터에서 로그아웃 상태 화면(Sign In)과 /account-deleted 라우트를 직접 확인 — 작업 후 원래 세션 그대로 복구됨 확인
   - 검증: 수정 전/후 스크린샷을 픽셀 크롭으로 비교해 영어가 먼저 오는 것 확인. `npx tsc --noEmit` 통과
-- [x] **Hero 플로우 헤더에 한글 서브타이틀 누락 수정** (디자인 검토 · 2026-12-21) — Nearby Missions는 "← 타이틀" + 한글 서브타이틀(`근처 요청 목록`) 패턴인데, 그다음 단계인 `MissionDetailScreen.tsx`("← Mission Detail")와 `ActiveMissionScreen.tsx`("Active Mission", 뒤로가기 화살표 없음)는 한글 서브타이틀이 빠져있었음. 각각 "미션 상세"/"진행 중인 미션" 추가 — ActiveMission은 원래부터 뒤로가기 화살표가 없는 구조(Cancel 버튼으로 나가는 흐름)라 화살표는 그대로 둠
-  - 요청자 테스트 계정의 실제 지난 미션 id를 Supabase REST로 조회해(RLS상 본인 미션이라 읽기 허용) `/hero/<id>`, `/hero/active?id=<id>` 라우트에 직접 진입해서 확인 — 터치 입력 도구 없이도 실측 가능했던 방법. 이 과정에서 해당 테스트 미션의 주소가 "중곡동, 중곡동, 중곡동..."처럼 중복돼 보였는데, 이건 새 버그가 아니라 주소 중복 수정(2026-12-18, 438번 항목) 이전인 11월에 생성된 오래된 데이터라서 — 혼동하지 않도록 기록
-  - 검증: 수정 전/후 시뮬레이터 스크린샷으로 확인. `npx tsc --noEmit` 통과
 
 ## 🟢 P3 · About NotMe (구현 완료 · 2026-08-04, `about-notme/others.PNG`·`first.PNG` 목업 기준으로 재설계)
 - [x] 실제 사진 자산 이전: `about-notme/upscale-cat.png`, `about-notme/Upscale-cockroach.png` → `notme-app/assets/about/real-cat.png`(1122x1402), `real-cockroach.png`(1086x1448)로 복사. **크롭 안 함** — 처음에 목업 구도에 맞춰 타이트하게 크롭했다가 "잘리고 확대되어 보인다"는 피드백으로 되돌림, 원본 사진 그대로 `resizeMode: 'contain'` + 고정 폭(240)으로 크기만 축소해서 표시. 원본 iPhone 사진은 `about-notme/`에 소스 보관용으로 그대로 둠
