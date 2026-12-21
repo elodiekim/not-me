@@ -115,7 +115,6 @@ export function ActiveMissionScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <View className="px-6 py-4">
         <Text className="text-lg font-sans-semibold text-text-primary">Active Mission</Text>
-        <Text className="font-sans text-sm text-text-secondary">진행 중인 미션</Text>
       </View>
       <View className="flex-1 gap-8 px-6">
         <MissionCard
