@@ -22,7 +22,7 @@ export function BecomeHeroSection({ onPress }: BecomeHeroSectionProps) {
           <View className="flex-1 gap-1">
             <Text className="text-base font-sans-bold text-text-primary">Wanna be a Hero?</Text>
             <Text className="font-sans text-sm text-text-secondary">
-              Nearby chaos? You got this.
+              누군가 떨고 있어요. 구해주세요!
             </Text>
           </View>
           <Feather name="chevron-right" size={20} color={COLORS.primary} />
