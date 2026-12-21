@@ -72,15 +72,18 @@ export function MissionDetailScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <View className="flex-row items-center px-6 py-4">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          onPress={() => router.back()}
-        >
-          <Feather name="arrow-left" size={24} color="#111111" />
-        </Pressable>
-        <Text className="ml-4 text-lg font-sans-semibold text-text-primary">Mission Detail</Text>
+      <View className="px-6 py-4">
+        <View className="flex-row items-center">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={() => router.back()}
+          >
+            <Feather name="arrow-left" size={24} color="#111111" />
+          </Pressable>
+          <Text className="ml-4 text-lg font-sans-semibold text-text-primary">Mission Detail</Text>
+        </View>
+        <Text className="ml-10 font-sans text-sm text-text-secondary">미션 상세</Text>
       </View>
       <View className="flex-1 gap-6 px-6">
         <View className="items-center gap-2">
