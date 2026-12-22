@@ -53,6 +53,22 @@ function EmptyReviews() {
   );
 }
 
+// Flattens useInfiniteQuery's pages into one list — every call site just wants
+// "all rows loaded so far," never the page boundaries themselves.
+function flattenPages(data: { pages: Review[][] } | undefined): Review[] {
+  return data?.pages.flat() ?? [];
+}
+
+function LoadMoreButton({
+  onPress,
+  loading,
+}: {
+  onPress: () => void;
+  loading: boolean;
+}) {
+  return <Button label="Load More · 더보기" variant="secondary" loading={loading} onPress={onPress} />;
+}
+
 export function ReviewsScreen() {
   const router = useRouter();
   const { heroId } = useLocalSearchParams<{ heroId?: string }>();
@@ -115,8 +131,8 @@ export function ReviewsScreen() {
     );
   }
 
-  const receivedList = received.data ?? [];
-  const writtenList = written.data ?? [];
+  const receivedList = flattenPages(received.data);
+  const writtenList = flattenPages(written.data);
 
   // Hero view: a single received-reviews list (read-only trust page).
   if (isHeroView) {
@@ -132,6 +148,12 @@ export function ReviewsScreen() {
             {receivedList.map((review) => (
               <ReviewCard key={review.id} review={review} relation="by" />
             ))}
+            {received.hasNextPage && (
+              <LoadMoreButton
+                onPress={() => received.fetchNextPage()}
+                loading={received.isFetchingNextPage}
+              />
+            )}
           </ScrollView>
         )}
       </SafeAreaView>
@@ -167,6 +189,12 @@ export function ReviewsScreen() {
               {receivedList.map((review) => (
                 <ReviewCard key={review.id} review={review} relation="by" />
               ))}
+              {received.hasNextPage && (
+                <LoadMoreButton
+                  onPress={() => received.fetchNextPage()}
+                  loading={received.isFetchingNextPage}
+                />
+              )}
             </View>
           )}
         </View>
@@ -184,6 +212,12 @@ export function ReviewsScreen() {
               {writtenList.map((review) => (
                 <ReviewCard key={review.id} review={review} relation="for" />
               ))}
+              {written.hasNextPage && (
+                <LoadMoreButton
+                  onPress={() => written.fetchNextPage()}
+                  loading={written.isFetchingNextPage}
+                />
+              )}
             </View>
           )}
         </View>
