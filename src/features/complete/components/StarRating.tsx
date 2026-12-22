@@ -21,6 +21,7 @@ export function StarRating({ rating, onChange }: StarRatingProps) {
             key={starValue}
             accessibilityRole="button"
             accessibilityLabel={`Rate ${starValue} star`}
+            hitSlop={6}
             onPress={() => onChange(starValue)}
           >
             <Ionicons

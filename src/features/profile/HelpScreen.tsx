@@ -73,6 +73,7 @@ export function HelpScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Back"
+            hitSlop={8}
             onPress={() => router.back()}
           >
             <Feather name="arrow-left" size={24} color="#111111" />
