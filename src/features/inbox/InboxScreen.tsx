@@ -9,6 +9,12 @@ import { useInboxEvents } from '../../hooks/useInboxEvents';
 import { useInboxSeenStore } from '../../stores/useInboxSeenStore';
 import type { ActivityEvent } from './deriveActivityEvents';
 
+// Activity grows with every mission, forever — client-side only, same reasoning
+// as MissionsTabScreen's History section: the underlying mission list is
+// already fully fetched (Earnings/Profile need every row too), this just
+// limits how much of it renders here.
+const EVENTS_PAGE_SIZE = 10;
+
 // Which kind of event this is, at a glance: amber = needs a tap, green = a
 // review the Hero received, blue = a plain status update.
 const ACCENT_CLASS: Record<ActivityEvent['kind'], string> = {
@@ -76,6 +82,7 @@ export function InboxScreen() {
   const markSeen = useInboxSeenStore((state) => state.markSeen);
   // Tied to the pull gesture only — see ProfileScreen for why isRefetching isn't used here.
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(EVENTS_PAGE_SIZE);
 
   // Opening Inbox clears Home's unread dot, regardless of how it was reached.
   useEffect(() => {
@@ -146,11 +153,14 @@ export function InboxScreen() {
     );
   }
 
+  const visibleEvents = events.slice(0, visibleCount);
+  const hasMore = events.length > visibleCount;
+
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <InboxHeader />
       <ScrollView contentContainerStyle={{ padding: 24, gap: 12 }} refreshControl={refreshControl}>
-        {events.map((event) =>
+        {visibleEvents.map((event) =>
           event.route ? (
             <Pressable
               key={event.id}
@@ -165,6 +175,13 @@ export function InboxScreen() {
               <ActivityRow event={event} />
             </View>
           ),
+        )}
+        {hasMore && (
+          <Button
+            label="Load More · 더보기"
+            variant="secondary"
+            onPress={() => setVisibleCount((count) => count + EVENTS_PAGE_SIZE)}
+          />
         )}
       </ScrollView>
     </SafeAreaView>
