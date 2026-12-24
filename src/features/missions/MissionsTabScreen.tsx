@@ -11,6 +11,13 @@ import { useMissionHistory, type MissionHistoryEntry } from '../../hooks/useMiss
 import { useUpdateMissionStatus } from '../../hooks/useUpdateMissionStatus';
 import { isRequestStale } from '../../utils/missionExpiry';
 
+// History can grow without bound (every completed/cancelled mission stays
+// forever), while Active is naturally tiny — so only History paginates.
+// Client-side only: the underlying list is already fully fetched (Earnings'
+// total-earned sum and the Inbox activity feed both need every row from the
+// same `useMissionHistory` call), this just limits how much of it renders.
+const HISTORY_PAGE_SIZE = 10;
+
 function formatMissionDate(dateString: string) {
   return new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
@@ -43,6 +50,7 @@ export function MissionsTabScreen() {
   const { mutate: updateStatusMutate } = useUpdateMissionStatus();
   // Tied to the pull gesture only — see ProfileScreen for why isRefetching isn't used here.
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+  const [historyVisibleCount, setHistoryVisibleCount] = useState(HISTORY_PAGE_SIZE);
 
   const handleRefresh = async () => {
     setIsManualRefreshing(true);
@@ -133,6 +141,8 @@ export function MissionsTabScreen() {
   const historyMissions = (missions ?? []).filter(
     (mission) => mission.status === 'completed' || mission.status === 'cancelled',
   );
+  const visibleHistoryMissions = historyMissions.slice(0, historyVisibleCount);
+  const hasMoreHistory = historyMissions.length > historyVisibleCount;
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
@@ -201,7 +211,7 @@ export function MissionsTabScreen() {
             </View>
           ) : (
             <View className="gap-10">
-              {groupByMonth(historyMissions).map((group) => (
+              {groupByMonth(visibleHistoryMissions).map((group) => (
                 <View key={group.monthKey}>
                   <View className="mb-4 border-b border-surface pb-3">
                     <Text className="text-xl font-sans-bold text-text-primary">
@@ -277,6 +287,13 @@ export function MissionsTabScreen() {
                   </View>
                 </View>
               ))}
+              {hasMoreHistory && (
+                <Button
+                  label="Load More · 더보기"
+                  variant="secondary"
+                  onPress={() => setHistoryVisibleCount((count) => count + HISTORY_PAGE_SIZE)}
+                />
+              )}
             </View>
           )}
         </View>
